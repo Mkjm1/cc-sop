@@ -1,0 +1,3125 @@
+<title>cc-sop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone-first app shell. Sticky top bar, scrolling content, bottom tab bar per role. */
+:root{
+  --bg:#f2f5f2; --surface:#ffffff; --surface2:#e9efea; --fg:#15231d; --muted:#5a6a62; --line:#d9e2dc;
+  --accent:#0e6b4e; --accent-fg:#ffffff; --accent-soft:#d9efe4;
+  --good:#17803d; --good-soft:#dcf3e3; --warn:#a85a05; --warn-soft:#fbead2; --bad:#b3261e; --bad-soft:#fbe0dd;
+  --font:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1713; --surface:#18231d; --surface2:#213129; --fg:#e8f0eb; --muted:#9db0a5; --line:#2b3d33;
+  --accent:#3fbf8f; --accent-fg:#06281c; --accent-soft:#1c3a2d;
+  --good:#5fd08a; --good-soft:#18331f; --warn:#f0b05c; --warn-soft:#3a2a12; --bad:#ff8c82; --bad-soft:#3d1a17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1713; --surface:#18231d; --surface2:#213129; --fg:#e8f0eb; --muted:#9db0a5; --line:#2b3d33;
+  --accent:#3fbf8f; --accent-fg:#06281c; --accent-soft:#1c3a2d;
+  --good:#5fd08a; --good-soft:#18331f; --warn:#f0b05c; --warn-soft:#3a2a12; --bad:#ff8c82; --bad-soft:#3d1a17; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.35;text-wrap:balance}
+h2{font-size:1.15rem;font-weight:700} h3{font-size:1rem;font-weight:600}
+.app{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar .who{flex:1;min-width:0}
+.bar .who b{display:block;font-weight:700}
+.bar .who span{color:var(--muted);font-size:.82rem}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.demo{background:var(--warn-soft);color:var(--warn);font-size:.8rem;padding:6px 10px;border-radius:6px;margin-top:10px}
+main{flex:1;padding-block:16px 96px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.tabs{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
+  padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));z-index:6}
+.tabs>div{overflow-x:auto;display:flex;width:100%;max-width:760px;gap:4px}
+.tab{flex:1;white-space:nowrap;border:0;background:none;padding:8px 4px;border-radius:8px;color:var(--muted);font-weight:500;font-size:.72rem;position:relative}
+.tab[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:.7rem;padding:0 6px;margin-inline-start:4px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[disabled]{opacity:.5}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:start;width:100%;cursor:pointer;min-width:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600}
+.row .t span{color:var(--muted);font-size:.82rem}
+.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.c-good{background:var(--good-soft);color:var(--good)} .c-warn{background:var(--warn-soft);color:var(--warn)}
+.c-bad{background:var(--bad-soft);color:var(--bad)} .c-mute{background:var(--surface2);color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:.8rem;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}
+th,td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+th{background:var(--surface2);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+label{display:block;font-weight:600;margin-bottom:4px;font-size:.9rem}
+input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+.field{margin-bottom:12px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn .btn{padding:14px}
+.yn .btn.on-yes{background:var(--good);color:#fff;border-color:var(--good)}
+.yn .btn.on-no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.combo{position:relative}
+.combo ul{position:absolute;inset-inline:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:0;padding:4px;list-style:none;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:220px;overflow:auto}
+.combo li{padding:10px;border-radius:8px;cursor:pointer;direction:ltr;text-align:left}
+.combo li:hover,.combo li.act{background:var(--accent-soft)}
+.combo input{direction:ltr;text-align:left}
+.combo input::placeholder{direction:rtl}
+.err{color:var(--bad);font-size:.85rem;margin-top:4px}
+.hint{color:var(--muted);font-size:.85rem}
+.limit{display:flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);padding:10px 12px;border-radius:10px;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.rolecard{display:block;width:100%;text-align:start;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:10px;cursor:pointer}
+.rolecard b{display:block;font-size:1.05rem}
+.rolecard span{color:var(--muted);font-size:.88rem}
+.toast{position:fixed;inset-inline:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:20;font-weight:500}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.back{border:0;background:none;color:var(--accent);font-weight:600;padding:4px 0;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}}}
+body.en td,body.en th{text-align:left!important}
+body.en .tab{font-size:.68rem}
+@media print{.bar,.tabs,.noprint,#toastbox,h2,.panel>.field,.panel>.cols,.panel>.chips,.panel>button,.panel>.hint{display:none!important}body{background:#fff}main{padding:0}}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:.9rem}.chk input{width:auto}
+</style>
+
+<div class="app" id="app" dir="rtl" lang="ar"></div>
+<div id="toastbox"></div>
+
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
+<script>
+document.documentElement.dir='rtl';document.documentElement.lang='ar';
+/* ---------- data (from the supplied sections file) ---------- */
+const EMPS={
+  cone:['Nuhu Franacis','Ishaya Destiny'], barista:['Abu Joel Ayomide','Clement Richard'],
+  pastry:['Loveth Ioshua','Philip Florence'], cocktails:['Beniamin James','David James'],
+  ice:['Enokela Micheal','Markus Barnabas'], bakery:['Melody Elisha Rachel','Iouita Chima Onwachukue','Ajaba Martina'],
+  clean:['Esther Yakubu','Hassanat Issa','Mercy Musa','Emmanuel Fauvour'],
+  kclean:['Ibrahim Ochem','Musbahu Sani','Kenneth Nwachukwa'],
+  cash:['Alagbor Juliet','Isah Hidayah','Salome Ishaku','Eno-Obouy Ene'],
+  lead:['Papa Paul','Muhamed Ahmed','Haruna Shuaibu']};
+const SEC=[
+ {id:'cone',name:'المخروط والكريب والوافل',tasks:[
+  ['إعداد عجينة المخروط والكريب والوافل وتوثيق التاريخ','09:15',30],['الحفاظ على الحد الأدنى من مخزون المخروط','10:00',20],
+  ['تنظيف القسم والمعدات (بداية الوردية)','09:30',30],['فحص مخزون التغليف والتعبئة','09:45',15],
+  ['تنظيف القسم والمعدات (نهاية الوردية)','15:30',30],['تنظيف القسم والمعدات (بداية الوردية)','16:10',30],['تنظيف القسم والمعدات (نهاية الوردية)','22:30',30]]},
+ {id:'barista',name:'الباريستا',tasks:[
+  ['المعايرة الصباحية لآلة القهوة وتوثيقها','09:00',20],['التنظيف العميق الأسبوعي للآلة','14:00',60,'أسبوعي'],
+  ['الباركود للقهوة (الشيف والإدارة)','11:00',20],['ورقة حساب مخزون المواد الشهرية','13:00',45,'شهري'],
+  ['تنظيف القسم والمعدات (بداية الوردية)','09:30',30],['فحص مخزون التغليف والتعبئة','09:45',15],['تنظيف القسم والمعدات (نهاية الوردية)','22:30',30]]},
+ {id:'pastry',name:'الحلويات',tasks:[
+  ['توثيق تواريخ الأصناف المستلمة','09:10',20],['عدد الأصناف اليومية','09:30',20,'', ['المعروض','المستلم','المتبقي','المنتهي الصلاحية']],
+  ['مخزون الكيك في برادات العرض','09:50',20,'', ['المعروض','المستلم','المتبقي','المنتهي الصلاحية']],
+  ['فحص حرارة براد العرض','10:30',10,'', null,'fridge'],['فحص مخزون التغليف والتعبئة','10:00',15],
+  ['تنظيف القسم (بداية الوردية)','09:00',30],['عدد الأصناف اليومية (نهاية الدوام)','22:30',20,'', ['المعروض','المستلم','المتبقي','المنتهي الصلاحية']]]},
+ {id:'cocktails',name:'الكوكتيلات',tasks:[
+  ['إعداد العصير اليومي','09:15',40],['تجهيز الفواكه وفحص التالف وتتبع الأفوكادو','09:45',30],
+  ['تعبئة آلة السلاش وتوثيق تاريخ التنظيف','10:30',20],['فحص حرارة براد الفواكه','11:00',10,'',null,'fridge'],
+  ['فحص مخزون التغليف والتعبئة','10:00',15],['تنظيف القسم والمعدات (نهاية الوردية)','15:30',30]]},
+ {id:'ice',name:'الآيس كريم',tasks:[
+  ['تنسيق وعرض الآيس كريم اليومي','09:20',30],['توثيق الأصناف المتبقية (الوردية الصباحية)','15:30',20,'', ['الكمية']],
+  ['توثيق تاريخ إنتاج ميري كريم','10:00',15],['توثيق تنظيف آلة ميري كريم','10:30',20,'late'],
+  ['تنظيف وتنظيم براد العرض','11:00',30],['فحص حرارة فريزر العرض','09:00',10,'',null,'freezer'],
+  ['توثيق الأصناف المتبقية (الوردية المسائية)','22:45',20,'', ['الكمية']]]},
+ {id:'bakery',name:'المخبز',tasks:[
+  ['الأصناف المتبقية من اليوم السابق','09:00',20,'', ['الكمية']],['الأصناف المستلمة اليوم','09:30',20,'', ['الكمية']],
+  ['الأصناف المتبقية في نهاية الوردية الصباحية','15:45',20,'', ['الكمية']],['الأصناف المتبقية في نهاية اليوم','22:45',20,'', ['الكمية']],
+  ['عملية FEFO اليومية','10:30',30],['حسن عرض الأصناف','11:00',15],['تنظيف القسم اليومي','21:30',30]]},
+ {id:'clean',name:'عمال النظافة',tasks:[
+  ['تنظيف المحل اليومي','09:00',60],['تنظيف الزجاج','12:00',30],['فحص وإعادة تخزين المستلزمات (مناديل، صابون، معقم، منظفات)','10:30',20],
+  ['تنظيف المحل (المسائي)','17:00',60],['فحص المستلزمات (المسائي)','21:00',20]]}
+];
+const LIMITS=[
+ {k:'fridge',n:'التبريد والتخزين البارد',v:5,d:'≤'},{k:'freezer',n:'الفريزر',v:-18,d:'≤'},
+ {k:'hot',n:'الاحتفاظ بالأكل الساخن',v:60,d:'≥'},{k:'poultry',n:'طبخ الدجاج والدواجن',v:74,d:'≥'},
+ {k:'ground',n:'طبخ اللحم المفروم',v:68,d:'≥'},{k:'whole',n:'طبخ اللحوم الكاملة والسمك',v:63,d:'≥'}];
+const SHIFT={m:'الوردية الصباحية (9 ص – 4 م)',e:'الوردية المسائية (4 م – 11 م)'};
+const pad=n=>String(n).padStart(2,'0');
+let today=new Date();
+const isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dstr=d=>d.toLocaleDateString('en-GB');
+const tstr=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+function at(h,m){const d=new Date();d.setHours(h,m,0,0);return d}
+
+/* ---------- state ---------- */
+let TASKS=[];let id=0;let nid=0;
+SEC.forEach(s=>s.tasks.forEach(t=>{
+  const [title,time,dur,flag,fields,key]=t;
+  TASKS.push({id:++id,sec:s.id,title,time,dur,freq:flag==='أسبوعي'||flag==='شهري'?flag:'يومي',fields:fields||null,key:null,type:key?'فحص حرارة':null,
+    shift:time<'16:00'?'m':'e',status:flag==='late'?'late':'pending',note:''});
+}));
+const S={role:null,tab:'',sec:null,task:null,draft:{},log:[],notes:[],present:{},attendance:{},limits:LIMITS.map(l=>({...l})),
+  accountForm:false,exported:false,rpSec:'all',rpF:isoD(today),rpT:isoD(today),attTime:null,cfF:isoD(today),cfT:isoD(today),coffee:[],mine:[],mineId:0,mineForm:false,mineDel:null,empDel:null,lang:'ar',accounts:[{name:'المدير',code:'0000',role:'m'},{name:'المشرف الصباحي',code:'1111',role:'sm'},{name:'المشرف المسائي',code:'2222',role:'se'}],audit:[],hist:{},leaves:[],train:[],trainLog:[],trId:0,trForm:null,run:null,tfd:null,day:isoD(today),mt:null,fixing:null,attFix:null,delAsk:null};
+Object.defineProperty(EMPS,'all',{get(){return Object.values(EMPS).flat()}});
+function task(i){return TASKS.find(t=>t.id===i)}
+function secName(i){return SEC.find(s=>s.id===i).name}
+function limitText(k){const l=S.limits.find(x=>x.k===k);return l?`${l.n}: ${l.v}°م ${l.d==='≤'?'أو أقل':'أو أكثر'}`:''}
+function note(kind,text,extra={}){S.notes.unshift({id:++nid,kind,text,at:new Date(),done:false,...extra})}
+function complete(tid,emp,res,reason,vals,when,sup){
+  const t=task(tid);t.status=res==='yes'?'done':'nc';
+  S.log.push({tid,emp,res,reason,vals,at:when,sup});
+}
+const KINDS={yn:'نعم / لا',timed:'وقتية',date:'توثيق تاريخ',items:'تعداد أصناف',rating:'تقييم',training:'برنامج تدريبي'};
+const typeOf=t=>t.type||KINDS[t.kind||'yn'];
+const forShift=t=>t.shift==='b'||t.shift===(S.role==='sm'?'m':'e');
+const TYPES=['نعم / لا','عدّ كميات','توثيق تاريخ','تنظيف','فحص مخزون','تحضير','مراجعة'];
+const ALLG=()=>GROUPS().concat([{id:'lead',name:'رؤساء الموظفين'}]);
+const live=()=>TASKS.filter(t=>!t.removed);
+const FREQ=['يومي','أسبوعي','شهري','كل ساعتين','كل 3 ساعات','كل 4 ساعات'];
+const supName=()=>S.role==='sm'?'المشرف الصباحي':'المشرف المسائي';
+TASKS.forEach(t=>{t.kind='yn';if(t.fields){t.kind='items';t.items={label:'صنف',qty:t.fields,date:false};t.fields=null}if(t.type==='فحص حرارة')t.type=null;
+  if(t.items&&(t.sec==='bakery'||t.sec==='pastry'))t.items.date=true;
+  if(t.title==='توثيق تواريخ الأصناف المستلمة'){t.kind='items';t.items={label:'صنف',qty:['الكمية'],date:true}}
+  if(t.title==='توثيق تاريخ إنتاج ميري كريم')t.kind='date';});
+/* seed */
+function task_by(title){return TASKS.find(t=>t.title===title).id}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const b=$('#toastbox');b.innerHTML=`<div class="toast" role="status">${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>b.innerHTML='',3200)}
+function chip(t){const m={done:['منجزة','good'],pending:['بانتظار التنفيذ','mute'],late:['متأخرة','warn'],nc:['غير مطابقة','bad']}[t.status];return `<span class="chip c-${m[1]}">${m[0]}</span>`}
+function unread(){return S.notes.filter(n=>!n.done).length}
+
+/* ---------- views ---------- */
+function shell(body,tabs){
+  const mgr=S.role==='m';
+  const who=mgr?'المدير':'المشرف — '+(S.role==='sm'?'الصباحي':'المسائي');
+  const sub=mgr?'تحكم كامل':SHIFT[S.role==='sm'?'m':'e'];
+  return `<header class="bar"><div class="who"><b>${who}</b><span>${sub}</span><span class="hint" style="font-size:.7rem"><span data-notr="1">cc-sop</span> · <span id="fbst"></span></span></div>
+   <span class="clock" id="clock">${tstr(new Date())}</span><button class="btn sm" data-act="lang" data-notr="1">${S.lang==='en'?'العربية':'EN'}</button><button class="btn sm" data-act="logout">خروج</button></header>
+   <main>${body}</main>
+   <nav class="tabs" aria-label="التنقل"><div>${tabs.map(([k,l,b])=>`<button class="tab" data-act="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</div></nav>`;
+}
+function login(){
+  return `<main style="padding-top:28px"><div style="text-align:end"><button class="btn sm" data-act="lang" data-notr="1">${S.lang==='en'?'العربية':'EN'}</button></div>
+   <h1 style="font-size:1.5rem;margin-bottom:6px" data-notr="1">cc-sop</h1>
+   <p class="hint" style="margin:0 0 16px">الدخول بالاسم والرمز فقط، ولا يحتاج إنترنت.</p>
+   <div class="panel"><div class="field"><label for="l-n">الاسم</label><input id="l-n" autocomplete="off"></div>
+   <div class="field"><label for="l-c">رمز الدخول</label><input id="l-c" type="password" inputmode="numeric" autocomplete="off" style="direction:ltr;text-align:left"></div>
+   <button class="btn primary" data-act="signin">دخول</button>
+   </div>
+   <div class="panel" style="margin-top:14px">
+     ${S.accountForm?`<h3 style="margin-bottom:10px">إنشاء حساب مشرف جديد</h3>
+      <div class="field"><label for="a-n">الاسم</label><input id="a-n" autocomplete="off"></div>
+      <div class="field"><label for="a-e">البريد الإلكتروني (إن وُجد)</label><input id="a-e" type="email" style="direction:ltr;text-align:left"></div>
+      <div class="field"><label for="a-c">رمز الدخول</label><input id="a-c" type="password" inputmode="numeric" autocomplete="off" style="direction:ltr;text-align:left"><div class="hint">4 أرقام على الأقل. تدخل به لاحقًا مع اسمك، ولا يراه أحد غيرك.</div></div>
+      <div class="chips"><button class="btn primary" data-act="acct-send">رفع الطلب للمدير</button><button class="btn" data-act="acct-cancel">إلغاء</button></div>`
+     :`<button class="btn" data-act="acct-open">إنشاء حساب مشرف جديد</button><div class="hint" style="margin-top:8px">لا يدخل المشرف الجديد إلا بعد موافقة المدير.</div>`}
+   </div></main>`;
+}
+/* manager */
+function mSummary(){
+  const done=S.log.filter(l=>l.res==='yes'&&!l.void&&isoD(l.at)===isoD(today)),open=live().filter(t=>t.status!=='done');
+  const nc=live().filter(t=>t.status==='nc').length;
+  return `<h2>ملخص اليوم — ${dstr(today)}</h2>
+  <div class="grid3"><div class="stat"><b>${done.length}</b><span>منجزة</span></div><div class="stat"><b>${open.length}</b><span>غير منجزة</span></div><div class="stat"><b style="color:var(--bad)">${nc}</b><span>غير مطابقة</span></div></div>
+  <h3>المهام المنجزة</h3><div class="scroll"><table><tr><th>الموظف</th><th>المهمة</th><th>القسم</th><th>التاريخ</th><th>الوقت</th></tr>
+  ${done.map(l=>`<tr><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${esc(task(l.tid).title)}${l.edited?' <span class="chip c-warn">معدّلة</span>':''}</td><td>${secName(task(l.tid).sec)}</td><td>${dstr(l.at)}</td><td>${tstr(l.at)}</td></tr>`).join('')||'<tr><td colspan="5">لا شيء بعد</td></tr>'}</table></div>
+  <h3>المهام غير المنجزة</h3><div class="scroll"><table><tr><th>القسم</th><th>المهمة</th><th>الاستحقاق</th><th>الحالة</th></tr>
+  ${open.map(t=>`<tr><td>${secName(t.sec)}</td><td>${esc(t.title)}</td><td>${t.time}</td><td>${chip(t)}${t.status==='nc'?`<div class="hint">${esc(S.log.filter(l=>l.tid===t.id&&l.res==='no'&&!l.void).pop()?.reason||'')}</div>`:''}${t.note?`<div class="hint">${esc(t.note)}</div>`:''}</td></tr>`).join('')}</table></div>
+  ${S.audit.length?`<h3>سجل التعديلات والتراجع</h3><div class="scroll"><table><tr><th>ما تغيّر</th><th>كان</th><th>صار</th><th>السبب</th><th>بواسطة</th><th>الوقت</th></tr>
+  ${S.audit.map(a=>`<tr><td>${esc(a.what)}</td><td>${esc(a.old)}</td><td>${esc(a.nw)}</td><td>${esc(a.why)}</td><td>${a.sup}</td><td>${dstr(a.at)} ${tstr(a.at)}</td></tr>`).join('')}</table></div><p class="hint" style="margin:0">التسجيلات الأصلية تبقى محفوظة ولا تُمسح.</p>`:''}`;
+}
+function mNotes(){
+  const k={done:['منجزة','good'],nc:['غير مطابقة','bad'],late:['تأخر','warn'],acct:['حساب','mute'],leave:['إجازة','mute'],rep:['تقرير','mute'],fix:['تصحيح','warn']};
+  return `<h2>الإشعارات</h2><div class="list">${S.notes.map(n=>`<div class="panel">
+   <div class="sec-head"><span class="chip c-${k[n.kind][1]}">${k[n.kind][0]}</span><span class="hint">${tstr(n.at)}</span></div>
+   <p style="margin:8px 0">${esc(n.text)}</p>
+   ${n.done?`<span class="hint">${esc(n.result||'تمت المعالجة')}</span>`:
+    n.kind==='acct'||n.kind==='leave'?`<div class="chips">${n.kind==='acct'?`<select id="sh-${n.id}" style="width:auto" aria-label="الوردية"><option value="sm">وردية صباحية</option><option value="se">وردية مسائية</option></select>`:''}<button class="btn primary sm" data-act="approve" data-v="${n.id}">موافقة</button><button class="btn sm" data-act="reject" data-v="${n.id}">رفض</button></div>`:
+    n.kind==='late'?`<div class="chips"><select id="ext-${n.id}" style="width:auto"><option value="5">5 دقائق</option><option value="10">10 دقائق</option><option value="15">15 دقيقة</option></select><button class="btn primary sm" data-act="reactivate" data-v="${n.id}">سامحه وأعد تفعيل المهمة</button></div>`:
+    `<button class="btn sm" data-act="ack" data-v="${n.id}">تمت المراجعة</button>`}
+  </div>`).join('')||'<div class="hint">لا إشعارات</div>'}</div>`;
+}
+function mLimits(){
+  return `<h2>الحدود الحرجة</h2><p class="hint" style="margin:0">قيم افتراضية شائعة في أدلة الهاسب، تقريبية. المدير وحده يعدّلها بحسب قانون بلدكم، وتظهر للمشرف في مهام الفحص.</p>
+  <div class="list">${S.limits.map((l,i)=>`<div class="panel"><div class="sec-head"><label for="lim-${i}" style="margin:0">${l.n}</label><span class="chip c-mute">${l.d==='≤'?'أقل من أو يساوي':'أكثر من أو يساوي'}</span></div>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="lim-${i}" data-lim="${i}" type="number" value="${l.v}" style="max-width:120px;direction:ltr;text-align:left"><span>°م</span></div></div>`).join('')}</div>`;
+}
+const GROUPS=()=>SEC.concat([{id:'kclean',name:'عمال نظافة المطبخ'},{id:'cash',name:'الكاشير'}]);
+function hashStr(x){let h=0;for(const c of x)h=(h*31+c.charCodeAt(0))%997;return h}
+function empStats(e){const h=hashStr(e),leave=h%4===0?3:h%4===1?1:0,abs=h%5===0?1:0;return{work:30,leave,abs,att:30-leave-abs,why:leave?['ظرف عائلي','مرض','سفر'][h%3]:'—'}}
+function todayState(e){const st=S.present[e],a=S.attendance[e]||{};return st==='in'?`حاضر ${a.in||''}`:st==='out'?`انصرف ${a.out||''}`:st==='absent'?`غير موجود (${a.why||''})`:'لم يُسجَّل'}
+function reportData(sec,F,T){
+  const gs=sec==='all'?GROUPS():GROUPS().filter(g=>g.id===sec),order=i=>SEC.findIndex(x=>x.id===i);
+  const N=Math.round((new Date(T+'T00:00:00')-new Date(F+'T00:00:00'))/86400000)+1;
+  const logs=S.log.filter(l=>!l.void&&isoD(l.at)>=F&&isoD(l.at)<=T&&(sec==='all'||task(l.tid).sec===sec)).sort((a,b)=>a.at-b.at);
+  const inRange=F<=isoD(today)&&isoD(today)<=T;
+  const pend=inRange?live().filter(t=>(sec==='all'||t.sec===sec)&&t.status!=='done'&&t.status!=='nc').sort((a,b)=>order(a.sec)-order(b.sec)):[];
+  syncHist();
+  const days=[];for(let i=0;i<N;i++){const d=new Date(F+'T00:00:00');d.setDate(d.getDate()+i);days.push(isoD(d))}
+  const emp=gs.flatMap(g=>EMPS[g.id].map(e=>{let pr=0;const lv=new Set(),ab=new Set();
+    S.leaves.filter(x=>x.emp===e).forEach(x=>{for(let i=0;i<x.days;i++){const d=new Date(x.from+'T00:00:00');d.setDate(d.getDate()+i);const k=isoD(d);if(k>=F&&k<=T)lv.add(k)}});
+    days.forEach(k=>{const r=(S.hist[k]||{})[e];if(!r)return;if(r.st==='in'||r.st==='out')pr++;else if(r.st==='absent'){if(r.why==='إجازة')lv.add(k);else ab.add(k)}});
+    lv.forEach(k=>ab.delete(k));
+    const lr=S.leaves.filter(x=>x.emp===e).map(x=>x.why).filter(Boolean).slice(-1)[0];
+    return {e,g:g.name,N,pr,lv:lv.size,ab:ab.size,why:lr||''}}));
+  const mr=S.mine.filter(x=>x.date>=F&&x.date<=T).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const tr=S.trainLog.filter(l=>isoD(l.at)>=F&&isoD(l.at)<=T);
+  const cf={chef:coffeeOf('chef',F,T).length,mgmt:coffeeOf('mgmt',F,T).length};
+  return {gs,N,logs,pend,emp,mr,tr,cf,sname:sec==='all'?'كل الأقسام':gs[0].name}}
+function repText(sec,F,T){const r=reportData(sec,F,T);return `cc-sop — ${r.sname}\n${F} → ${T}\nمنجزة: ${r.logs.filter(l=>l.res==='yes').length} · غير مطابقة: ${r.logs.filter(l=>l.res==='no').length}\nقهوة: الشيف ${r.cf.chef} · الإدارة ${r.cf.mgmt}\n`+r.logs.map(l=>`${tstr(l.at)} ${task(l.tid).title} — ${l.emp} — ${l.res==='yes'?'تم':'لم يتم: '+l.reason}`).join('\n')}
+function reportPreview(sec,F,T){
+  const r=reportData(sec,F,T),f=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB');
+  const rows=r.logs.map(l=>{const t=task(l.tid);return `<tr><td>${secName(t.sec)}</td><td>${esc(t.title)}${l.edited?' <span class="chip c-warn">معدّلة</span>':''}</td><td>${l.res==='yes'?'منجزة':'غير مطابقة'}</td><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${dstr(l.at)} ${tstr(l.at)}</td><td>${esc((l.reason||'')+(recText(l)?(l.reason?' · ':'')+recText(l):''))}</td></tr>`}).join('');
+  const prow=r.pend.map(t=>`<tr><td>${secName(t.sec)}</td><td>${esc(t.title)}</td><td>${chip(t)}</td></tr>`).join('');
+  const erows=r.emp.map(x=>`<tr><td dir="ltr" style="text-align:right">${esc(x.e)}</td><td>${x.g}</td><td>${x.N}</td><td>${x.pr}</td><td>${x.lv}${x.lv&&x.why?` (${esc(x.why)})`:''}</td><td>${x.ab}</td></tr>`).join('');
+  return `<div id="repbox" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+   <div class="hint">محتوى ملف PDF · ${r.sname} · من ${f(F)} إلى ${f(T)} (${r.N} يوم)</div>
+   <h3>الجزء الأول: تقرير القسم</h3>
+   ${r.logs.length?`<div class="hint">${r.logs.filter(l=>l.res==='yes').length} منجزة · ${r.logs.filter(l=>l.res==='no').length} غير مطابقة</div><div class="scroll"><table style="min-width:640px"><tr><th>القسم</th><th>المهمة</th><th>الحالة</th><th>المنفّذ</th><th>التاريخ والوقت</th><th>السبب / التفاصيل</th></tr>${rows}</table></div>`:'<div class="hint">لا سجلات مهام في هذه الفترة.</div>'}
+   ${prow?`<h3>غير منفّذة حتى الآن</h3><div class="scroll"><table><tr><th>القسم</th><th>المهمة</th><th>الحالة</th></tr>${prow}</table></div>`:''}
+   <h3>الجزء الثاني: تقرير الموظفين</h3>
+   <div class="scroll"><table style="min-width:520px"><tr><th>الموظف</th><th>القسم</th><th>أيام الفترة</th><th>أيام الحضور</th><th>الإجازة</th><th>الغياب</th></tr>${erows}</table></div>
+   <h3>الجزء الثالث: مهام المدير الخاصة</h3>
+   ${r.mr.length?`<div class="scroll"><table style="min-width:520px"><tr><th>العنوان</th><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th>ملاحظات</th></tr>${r.mr.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.type||'—')}</td><td>${f(x.date)}</td><td>${x.time}</td><td>${x.done?'منجزة':'قيد التنفيذ'}</td><td>${esc(x.notes||'')}</td></tr>`).join('')}</table></div>`:'<div class="hint">لا مهام خاصة في هذه الفترة.</div>'}
+   <h3>الجزء الرابع: القهوة والتدريب</h3>
+   <div class="hint">قهوة الشيف: ${r.cf.chef} · قهوة الإدارة: ${r.cf.mgmt}</div>
+   ${r.tr.length?`<div class="scroll"><table style="min-width:420px"><tr><th>التاريخ</th><th>البرنامج</th><th>المتدرب</th><th>الاختبار</th><th>التقييم</th></tr>${r.tr.map(l=>`<tr><td>${dstr(l.at)}</td><td>${esc(l.ptitle)}</td><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${l.total?l.score+'/'+l.total:'—'}</td><td>${'★'.repeat(l.rate)}</td></tr>`).join('')}</table></div>`:'<div class="hint">لا تدريب في هذه الفترة.</div>'}
+   <div class="hint">لا يحسب النظام الراتب.</div>
+   <div class="chips noprint"><button class="btn primary sm" data-act="print">طباعة / حفظ PDF</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(repText(S.rpSec,F,T))}">واتساب</a></div></div>`;
+}
+function mReports(){
+  return `<h2>التقارير</h2>
+  <div class="panel"><div class="field"><label for="rp-s">القسم</label><select id="rp-s"><option value="all" ${S.rpSec==='all'?'selected':''}>كل الأقسام</option>${GROUPS().map(g=>`<option value="${g.id}" ${S.rpSec===g.id?'selected':''}>${g.name}</option>`).join('')}</select></div>
+  <div class="cols"><div class="field"><label for="rp-f">من تاريخ</label><input id="rp-f" type="date" value="${S.rpF}" style="direction:ltr"></div>
+  <div class="field"><label for="rp-t">إلى تاريخ</label><input id="rp-t" type="date" value="${S.rpT}" style="direction:ltr"></div></div>
+  <div class="chips" style="margin-bottom:12px"><button class="btn sm" data-act="rp-q" data-v="d">يومي</button><button class="btn sm" data-act="rp-q" data-v="w">أسبوعي</button><button class="btn sm" data-act="rp-q" data-v="m">شهري</button></div>
+  <button class="btn primary" data-act="export">عرض التقرير</button>
+  <div class="hint" style="margin-top:8px">الأول للمهام والإنجاز، والثاني للموظفين والحضور والإجازات والغياب، والثالث لمهامك الخاصة، والرابع للقهوة والتدريب.</div>
+  ${S.exported?reportPreview(S.rpSec,S.rpF,S.rpT):''}</div>`;
+}
+/* supervisor */
+function mine(){return live().filter(forShift)}
+function sSections(){
+  if(S.task) return sExec();
+  if(S.sec){
+    const s=SEC.find(x=>x.id===S.sec);
+    const ts=mine().filter(t=>t.sec===s.id).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    return `<button class="back" data-act="back">‹ الأقسام</button><h2>${s.name}</h2>
+    <div class="list">${ts.map(t=>`<button class="row" data-act="open" data-v="${t.id}" ${t.status==='done'||t.status==='nc'||t.status==='late'?'':''}>
+      <div class="t"><b>${esc(t.title)}</b><span>${t.time||'—'}${t.time?` · المدة ${t.dur} دقيقة`:''} · ${t.freq} · ${typeOf(t)}</span></div>${chip(t)}</button>`).join('')||'<div class="hint">لا مهام لهذه الوردية</div>'}</div>`;
+  }
+  return `<h2>أقسام الوردية</h2><div class="list">${SEC.map(s=>{const ts=mine().filter(t=>t.sec===s.id);const d=ts.filter(t=>t.status==='done').length;
+   return `<button class="row" data-act="sec" data-v="${s.id}"><div class="t"><b>${s.name}</b><span>${ts.length} مهمة · ${EMPS[s.id].length} موظفين</span></div><span class="chip ${d===ts.length&&ts.length?'c-good':'c-mute'}">${d}/${ts.length}</span></button>`}).join('')}</div>`;
+}
+function emps(secId){return EMPS[secId].filter(e=>S.present[e]!=='absent')}
+function sExec(){
+  const t=task(S.task),d=S.draft;
+  if(t.status==='late')return `<button class="back" data-act="back">‹ ${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
+   <div class="panel"><span class="chip c-warn">متأخرة</span><p>انتهت مدة المهمة (${t.dur} دقيقة). أُرسل إشعار للمدير، ولا يمكن التنفيذ إلا بعد أن يعيد المدير تفعيلها.</p></div>`;
+  const done=t.status==='done'||t.status==='nc';
+  const rec=S.log.filter(l=>l.tid===t.id&&!l.void).pop();
+  if(done&&rec)return `<button class="back" data-act="back">‹ ${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
+   <div class="panel">${chip(t)}<p>نفّذها: <b dir="ltr">${esc(rec.emp)}</b><br>التاريخ: ${dstr(rec.at)} · الوقت: ${tstr(rec.at)}</p>${rec.reason?`<p>السبب: ${esc(rec.reason)}</p>`:''}${recText(rec)?`<p>${esc(recText(rec))}</p>`:''}${rec.edited?'<span class="chip c-warn">معدّلة</span>':''}</div>${fixUI(t,rec)}`;
+  return `<button class="back" data-act="back">‹ ${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
+  <div class="hint">${t.time?`موعدها ${t.time} · المدة ${t.dur} دقيقة`:'بدون وقت محدد'}${t.note?' · '+esc(t.note):''}</div>
+  <div class="panel">
+   <div class="field"><label for="emp">الموظف الذي نفّذها</label>
+    <div class="combo"><input id="emp" autocomplete="off" value="${esc(d.emp||'')}" placeholder="اضغط أو اكتب أول حرف من الاسم"><ul id="sug" hidden role="listbox"></ul></div>
+    ${d.err==='emp'?'<div class="err">اختر اسم الموظف من القائمة.</div>':''}</div>
+   ${t.kind==='items'&&t.items?itemRows(t,d):''}
+   ${t.kind==='date'?`<div class="field"><label for="dd">التاريخ</label><input id="dd" type="date" value="${esc(d.date||isoD(today))}" style="direction:ltr">${d.err==='date'?'<div class="err">اختر التاريخ.</div>':''}</div>`:''}
+   ${t.kind==='rating'?`<div class="field"><label>التقييم</label><div class="chips">${[1,2,3,4,5].map(n=>`<button class="btn ${d.rate===n?'on-yes':''}" data-act="rate1" data-v="${n}">${n} ★</button>`).join('')}</div>${d.err==='rate'?'<div class="err">اختر التقييم.</div>':''}</div>`:''}
+   ${t.kind==='training'?((()=>{const p=S.train.find(x=>x.id===t.prog);return p?trainBody(p,d):'<div class="hint">لم يُربط برنامج تدريبي بهذه المهمة.</div>'})()):''}
+   ${t.kind==='rating'||t.kind==='training'?'':`<div class="field"><label>هل أُنجزت المهمة؟</label>
+    <div class="yn"><button class="btn ${d.res==='yes'?'on-yes':''}" data-act="res" data-v="yes">نعم</button><button class="btn ${d.res==='no'?'on-no':''}" data-act="res" data-v="no">لا</button></div>
+    ${d.err==='res'?'<div class="err">اختر نعم أو لا.</div>':''}</div>`}
+   ${d.res==='no'?`<div class="field"><label for="why">سبب عدم الإنجاز أو عدم المطابقة (إلزامي)</label><textarea id="why">${esc(d.why||'')}</textarea>${d.err==='why'?'<div class="err">لا يمكن الحفظ بدون كتابة السبب.</div>':''}</div>`:''}
+   <div class="hint" style="margin-bottom:10px">التاريخ والوقت يُسجَّلان تلقائيًا من التابلت عند الحفظ.</div>
+   <button class="btn primary" data-act="save">حفظ</button></div>`;
+}
+function sAttend(){
+  const present=EMPS.all.filter(e=>S.present[e]==='in').length;
+  return `<h2>الحضور والانصراف</h2>
+  ${SEC.concat([{id:'kclean',name:'عمال نظافة المطبخ'},{id:'cash',name:'الكاشير'},{id:'lead',name:'رؤساء الموظفين'}]).map(s=>`<h3 style="margin-top:6px">${s.name}</h3><div class="list">${EMPS[s.id].map(e=>{
+   const st=S.present[e],a=S.attendance[e]||{};
+   return `<div class="panel"><div class="sec-head"><b dir="ltr">${e}</b>${st==='in'?`<span class="chip c-good">حاضر ${a.in||''}</span>`:st==='out'?`<span class="chip c-mute">انصرف ${a.out||''}</span>`:st==='absent'?`<span class="chip c-bad">غير موجود: ${esc(a.why||'')}</span>`:'<span class="chip c-mute">لم يُسجَّل</span>'}</div>
+   ${st==='absent'?`<div class="chips" style="margin-top:8px"><button class="btn sm" data-act="redis" data-v="${e}|${s.id}">توزيع مهامه على الباقين</button><button class="btn sm" data-act="af-open" data-v="${e}">تصحيح</button></div>`:
+    `<div class="chips" style="margin-top:8px"><button class="btn sm" data-act="in" data-v="${e}">تسجيل حضور</button><button class="btn sm" data-act="out" data-v="${e}">تسجيل انصراف</button>
+     <select data-abs="${e}" style="width:auto" aria-label="غير موجود"><option value="">غير موجود…</option><option>إجازة</option><option>غياب</option><option>غيره</option></select>${st?`<button class="btn sm" data-act="af-open" data-v="${e}">تصحيح</button>`:''}</div>`}${S.attFix===e?attFixUI(e,st):''}${S.attTime&&S.attTime.e===e?attTimeUI():''}</div>`}).join('')}</div>`).join('')}
+  <h3 style="margin-top:6px">طلب إجازة لموظف</h3>
+  <div class="panel"><div class="field"><label for="lv-e">الموظف</label><select id="lv-e">${EMPS.all.map(e=>`<option>${e}</option>`).join('')}</select></div>
+  <div class="cols"><div class="field"><label for="lv-d">عدد الأيام</label><input id="lv-d" type="number" min="1" value="1"></div></div>
+  <div class="field"><label for="lv-r">السبب</label><input id="lv-r"></div><button class="btn primary" data-act="leave">رفع الطلب للمدير</button>
+  <div class="hint" style="margin-top:8px">لا تُعتمد الإجازة قبل موافقة المدير.</div></div>`;
+}
+function sReport(){
+  const ts=mine(),d=ts.filter(t=>t.status==='done').length,n=ts.filter(t=>t.status==='nc').length,late=ts.filter(t=>t.status==='late').length,p=ts.filter(t=>t.status==='pending').length;
+  return `<h2>تقرير الوردية</h2><div class="grid3"><div class="stat"><b>${d}</b><span>منجزة</span></div><div class="stat"><b>${p+late}</b><span>غير منجزة</span></div><div class="stat"><b>${n}</b><span>غير مطابقة</span></div></div>
+  <button class="btn primary" data-act="sendrep">رفع التقرير الكامل للمدير</button>
+  <p class="hint">يشمل المنجز وغير المنجز والغياب بالوقت التلقائي.</p>`;
+}
+
+function fixUI(t,rec){
+  if(S.fixing!==t.id)return `<button class="btn" data-act="fx-open" data-v="${t.id}">تصحيح أو تراجع</button>`;
+  return `<div class="panel"><h3 style="margin-bottom:8px">تصحيح أو تراجع</h3>
+   <div class="field"><label for="fx-a">ماذا تريد؟</label><select id="fx-a"><option value="edit">تصحيح الموظف أو النتيجة</option><option value="undo">إلغاء الإنجاز وإعادة المهمة</option></select></div>
+   <div class="field"><label for="fx-e">الموظف</label><select id="fx-e" style="direction:ltr">${EMPS[t.sec].map(e=>`<option ${e===rec.emp?'selected':''}>${e}</option>`).join('')}</select></div>
+   <div class="field"><label for="fx-r">النتيجة</label><select id="fx-r"><option value="yes" ${rec.res==='yes'?'selected':''}>نعم</option><option value="no" ${rec.res==='no'?'selected':''}>لا</option></select></div>
+   <div class="field"><label for="fx-n">سبب عدم الإنجاز (إذا كانت النتيجة لا)</label><input id="fx-n" value="${esc(rec.reason||'')}"></div>
+   <div class="field"><label for="fx-c">سبب التغيير (إلزامي)</label><input id="fx-c"></div>
+   <div class="chips"><button class="btn primary" data-act="fx-save">حفظ التغيير</button><button class="btn" data-act="fx-cancel">إلغاء</button></div>
+   <div class="hint" style="margin-top:8px">التسجيل الأصلي يبقى في السجل، ويصل المدير تنبيه بالتغيير.</div></div>`;
+}
+function attTimeUI(){
+  const k=S.attTime.kind==='in'?'وقت الدخول':'وقت الخروج';
+  return `<div class="field" style="margin-top:10px"><label for="at-t">${k} (من ورقة الحضور)</label><input id="at-t" type="time" style="direction:ltr;max-width:160px"></div>
+   <div class="chips"><button class="btn primary sm" data-act="at-save">حفظ</button><button class="btn sm" data-act="at-cancel">إلغاء</button></div>`;
+}
+function attFixUI(e,st){
+  const o=st==='absent'?'<option value="إجازة">تغيير السبب إلى إجازة</option><option value="غياب">تغيير السبب إلى غياب</option><option value="غيره">تغيير السبب إلى غيره</option><option value="cancel">إلغاء حالة الغياب</option>':'<option value="cancel">إلغاء التسجيل</option>';
+  return `<div class="field" style="margin-top:10px"><label for="af-a">التصحيح</label><select id="af-a">${o}</select></div>
+   <div class="field"><label for="af-r">سبب التغيير (إلزامي)</label><input id="af-r"></div>
+   <div class="chips"><button class="btn primary sm" data-act="af-save" data-v="${e}">حفظ</button><button class="btn sm" data-act="af-cancel">إلغاء</button></div>`;
+}
+function mTasks(){
+  if(S.mt)return mTaskForm(S.mt);
+  return `<div class="sec-head"><h2>إدارة المهام</h2><button class="btn primary sm" data-act="t-new">+ مهمة جديدة</button></div>
+  <p class="hint" style="margin:0">أنت وحدك تضيف المهام وتعدّلها وتحذفها. المشرف ينفّذها فقط.</p>
+  ${SEC.map(s=>`<h3>${s.name}</h3><div class="list">${live().filter(t=>t.sec===s.id).sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(t=>`<div class="row" style="cursor:default"><div class="t"><b>${esc(t.title)}</b><span>${t.time||'—'}${t.time?` · ${t.dur} دقيقة`:''} · ${t.freq} · ${typeOf(t)}</span></div><button class="btn sm" data-act="t-edit" data-v="${t.id}">تعديل</button></div>`).join('')||'<div class="hint">لا مهام</div>'}</div>`).join('')}`;
+}
+function readTF(){if(!$('#tf-t'))return S.tfd;const f=S.tfd||{};
+  const g=i=>{const e=$(i);return e?e.value:undefined},c=i=>{const e=$(i);return e?e.checked:undefined};
+  Object.assign(f,{title:g('#tf-t'),sec:g('#tf-s')??f.sec,kind:g('#tf-kind'),type:g('#tf-k'),ut:c('#tf-ut'),uf:c('#tf-uf'),time:g('#tf-h')??f.time,dur:g('#tf-d')??f.dur,sh:g('#tf-sh')??f.sh,freq:g('#tf-f')??f.freq,label:g('#tf-lb')??f.label,qty:g('#tf-q')??f.qty,idate:c('#tf-id')??f.idate,prog:g('#tf-pr')??f.prog});
+  S.tfd=f;return f}
+function mTaskForm(e){
+  const nw=e==='new',t=nw?null:task(e);
+  if(!S.tfd)S.tfd=nw?{sec:SEC[0].id,title:'',kind:'yn',type:'',ut:true,time:'09:00',dur:30,sh:'m',uf:false,freq:'يومي',label:'صنف',qty:'الكمية',idate:false,prog:''}
+   :{sec:t.sec,title:t.title,kind:t.kind||'yn',type:t.type||'',ut:!!t.time,time:t.time||'09:00',dur:t.dur,sh:t.shift,uf:t.freq!=='يومي',freq:t.freq,label:t.items?t.items.label:'صنف',qty:t.items?(t.items.qty||[]).join('، '):'الكمية',idate:t.items?!!t.items.date:false,prog:t.prog||''};
+  const f=S.tfd;
+  return `<button class="back" data-act="t-back">‹ المهام</button><h2>${nw?'مهمة جديدة':'تعديل المهمة'}</h2>
+  <div class="panel">
+   <div class="field"><label for="tf-s">القسم</label><select id="tf-s" ${nw?'':'disabled'}>${SEC.map(s=>`<option value="${s.id}" ${s.id===f.sec?'selected':''}>${s.name}</option>`).join('')}</select></div>
+   <div class="field"><label for="tf-t">عنوان المهمة</label><input id="tf-t" value="${esc(f.title)}"></div>
+   <div class="field"><label for="tf-kind">طبيعة المهمة</label><select id="tf-kind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${f.kind===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select></div>
+   <div class="field"><label for="tf-k">نوع المهمة (اكتب تسمية تظهر للمشرف، اختياري)</label><input id="tf-k" list="tf-types" value="${esc(f.type)}" autocomplete="off"><datalist id="tf-types">${TYPES.map(x=>`<option value="${x}">`).join('')}</datalist></div>
+   ${f.kind==='items'?`<div class="panel" style="padding:10px;margin-bottom:10px"><div class="field"><label for="tf-lb">القائمة تضم (اختر أو اكتب)</label><input id="tf-lb" list="tf-lbs" value="${esc(f.label)}" autocomplete="off"><datalist id="tf-lbs"><option value="صنف"><option value="آلة"></datalist></div>
+    <div class="field"><label for="tf-q">حقول الكمية (افصل بفاصلة، واتركه فارغًا بلا كمية)</label><input id="tf-q" value="${esc(f.qty)}" placeholder="المعروض، المستلم، المتبقي"></div>
+    <label class="chk"><input id="tf-id" type="checkbox" ${f.idate?'checked':''}> إضافة حقل التاريخ لكل عنصر</label></div>`:''}
+   ${f.kind==='training'?`<div class="field"><label for="tf-pr">البرنامج التدريبي</label><select id="tf-pr"><option value="">اختر…</option>${S.train.map(p=>`<option value="${p.id}" ${String(f.prog)===String(p.id)?'selected':''}>${esc(p.title)}</option>`).join('')}</select></div>`:''}
+   <label class="chk"><input id="tf-ut" type="checkbox" ${f.ut?'checked':''}> استخدام وقت البداية والمدة</label>
+   ${f.ut?`<div class="cols"><div class="field"><label for="tf-h">وقت البداية</label><input id="tf-h" type="time" value="${f.time}" style="direction:ltr"></div>
+   <div class="field"><label for="tf-d">المدة (دقيقة)</label><input id="tf-d" type="number" min="5" value="${f.dur}" style="direction:ltr;text-align:left"></div></div>`
+   :`<div class="field"><label for="tf-sh">الوردية</label><select id="tf-sh"><option value="m" ${f.sh==='m'?'selected':''}>صباحية</option><option value="e" ${f.sh==='e'?'selected':''}>مسائية</option><option value="b" ${f.sh==='b'?'selected':''}>كلتاهما</option></select></div>`}
+   <label class="chk"><input id="tf-uf" type="checkbox" ${f.uf?'checked':''}> استخدام التكرار</label>
+   ${f.uf?`<div class="field"><label for="tf-f">التكرار</label><select id="tf-f">${FREQ.map(x=>`<option ${x===f.freq?'selected':''}>${x}</option>`).join('')}</select></div>`:''}
+   <div class="chips" style="margin-top:10px"><button class="btn primary" data-act="t-save">${nw?'إضافة المهمة':'حفظ التعديل'}</button>
+   ${nw?'':`<button class="btn ${S.delAsk===e?'bad':''}" data-act="t-del">${S.delAsk===e?'تأكيد الحذف':'حذف المهمة'}</button>`}</div></div>`;
+}
+function mMine(){
+  const dl=`<datalist id="mf-types">${TYPES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
+  if(S.mineForm)return `<button class="back" data-act="m-back">‹ مهامي</button><h2>مهمة خاصة جديدة</h2><div class="panel">
+   <div class="field"><label for="mf-t">عنوان المهمة</label><input id="mf-t"></div>
+   <div class="field"><label for="mf-k">نوع المهمة (اختر أو اكتب)</label><input id="mf-k" list="mf-types" autocomplete="off">${dl}</div>
+   <div class="cols"><div class="field"><label for="mf-d">التاريخ</label><input id="mf-d" type="date" value="${isoD(today)}" style="direction:ltr"></div>
+   <div class="field"><label for="mf-h">الوقت</label><input id="mf-h" type="time" value="12:00" style="direction:ltr"></div></div>
+   <div class="field"><label for="mf-n">ملاحظات</label><textarea id="mf-n"></textarea></div>
+   <button class="btn primary" data-act="m-save">إضافة المهمة</button></div>`;
+  const rows=S.mine.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  return `<div class="sec-head"><h2>مهامي الخاصة</h2><button class="btn primary sm" data-act="m-new">+ مهمة</button></div>
+  <p class="hint" style="margin:0">تراها أنت فقط، وتظهر في قسم التقارير.</p>
+  <div class="list">${rows.map(x=>`<div class="panel"><div class="sec-head"><b>${esc(x.title)}</b><span class="chip ${x.done?'c-good':'c-mute'}">${x.done?'منجزة':'قيد التنفيذ'}</span></div>
+   <div class="hint">${esc(x.type||'—')} · ${new Date(x.date+'T00:00:00').toLocaleDateString('en-GB')} · ${x.time}</div>
+   ${x.notes?`<p style="margin:6px 0">${esc(x.notes)}</p>`:''}
+   <div class="chips"><button class="btn sm" data-act="m-done" data-v="${x.id}">${x.done?'إعادة فتح':'تمت'}</button><button class="btn sm ${S.mineDel===x.id?'bad':''}" data-act="m-del" data-v="${x.id}">${S.mineDel===x.id?'تأكيد الحذف':'حذف'}</button></div></div>`).join('')||'<div class="hint">لا مهام خاصة بعد</div>'}</div>`;
+}
+function mEmps(){
+  return `<h2>الموظفون</h2>
+  <div class="panel"><h3 style="margin-bottom:10px">إضافة موظف جديد</h3>
+   <div class="field"><label for="ne-n">اسم الموظف</label><input id="ne-n" autocomplete="off"></div>
+   <div class="field"><label for="ne-s">القسم الذي يعمل فيه</label><select id="ne-s">${ALLG().map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select></div>
+   <button class="btn primary" data-act="emp-add">إضافة الموظف</button></div>
+  <div class="panel"><h3 style="margin-bottom:10px">الحسابات ورموز الدخول</h3>${S.accounts.map((a,i)=>a.pending?'':`<div class="sec-head" style="margin-bottom:8px"><b>${esc(a.name)}</b><span style="display:flex;gap:6px"><input id="ac-${i}" type="password" inputmode="numeric" placeholder="رمز جديد" style="width:110px;direction:ltr;text-align:left" aria-label="رمز جديد"><button class="btn sm" data-act="ac-code" data-v="${i}">تغيير</button></span></div>`).join('')}</div>
+  <div class="panel"><h3 style="margin-bottom:10px">نسخة احتياطية</h3><div class="hint" style="margin-bottom:8px">البيانات محفوظة على هذا الجهاز فقط. نزّل نسخة احتياطية بانتظام.</div>
+   <div class="chips"><button class="btn sm" data-act="bk-exp">تنزيل نسخة احتياطية</button><label class="btn sm" style="cursor:pointer">استرجاع نسخة<input id="bk-file" type="file" accept="application/json" hidden></label></div></div>
+  ${ALLG().map(g=>`<h3>${g.name}</h3><div class="list">${EMPS[g.id].map(e=>`<div class="row" style="cursor:default"><div class="t"><b dir="ltr" style="text-align:right">${esc(e)}</b></div><button class="btn sm ${S.empDel===e?'bad':''}" data-act="emp-del" data-v="${esc(e)}">${S.empDel===e?'تأكيد الحذف':'حذف'}</button></div>`).join('')||'<div class="hint">لا موظفين</div>'}</div>`).join('')}`;
+}
+
+/* ---------- coffee barcodes ---------- */
+const C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','*':'nwnnwnwnn'};
+const CODES={chef:'COFFEE-CHEF',mgmt:'COFFEE-MGMT'};
+const BASE=location.href.split('#')[0];
+const QRH={chef:'coffee-chef',mgmt:'coffee-mgmt'};
+function qrSVG(w){
+  try{const q=qrcode(0,'M');q.addData(BASE+'#'+QRH[w]);q.make();
+    return `<div style="background:#fff;padding:10px;border-radius:8px;width:190px;line-height:0">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}
+  catch(e){return barcodeSVG(CODES[w])}
+}
+function barcodeSVG(txt){
+  const s='*'+txt+'*';let x=0,r='';const N=2,W=5;
+  for(const ch of s){const pat=C39[ch];for(let i=0;i<9;i++){const w=pat[i]==='w'?W:N;if(i%2===0)r+=`<rect x="${x}" y="0" width="${w}" height="60" fill="#000"/>`;x+=w}x+=N}
+  return `<svg viewBox="0 0 ${x} 60" role="img" aria-label="${txt}" style="width:100%;max-width:300px;height:70px;background:#fff;padding:8px;border-radius:8px;box-sizing:content-box" preserveAspectRatio="none">${r}</svg>`;
+}
+function coffeeOf(w,F,T){return S.coffee.filter(c=>c.who===w&&isoD(c.at)>=F&&isoD(c.at)<=T).sort((a,b)=>a.at-b.at)}
+function cCoffee(){
+  const F=S.cfF,T=S.cfT,td=isoD(today);
+  const card=(w,name)=>{const all=S.coffee.filter(c=>c.who===w),tdn=all.filter(c=>isoD(c.at)===td).length;
+   return `<div class="panel"><div class="sec-head"><b>${name}</b><span class="chip c-good">${tdn} اليوم</span></div>
+   <div style="display:flex;justify-content:center;margin:10px 0">${qrSVG(w)}</div>
+   <div class="hint" style="text-align:center">صوّر رمز QR بكاميرا الهاتف فتُسجَّل قهوة مباشرة</div>
+   <button class="btn sm" data-act="cf-sim" data-v="${w}" style="margin-top:8px">محاكاة مسح الباركود</button></div>`};
+  const tbl=(w,name)=>{const L=coffeeOf(w,F,T);
+   return `<h3>${name} — ${L.length} قهوة</h3><div class="scroll"><table style="min-width:300px"><tr><th>#</th><th>التاريخ</th><th>الوقت</th><th>الكمية</th></tr>${L.map((c,i)=>`<tr><td>${i+1}</td><td>${dstr(c.at)}</td><td>${tstr(c.at)}</td><td>1</td></tr>`).join('')||'<tr><td colspan="4">لا تسجيلات في هذه الفترة</td></tr>'}</table></div>`};
+  return `<h2>القهوة</h2>
+  <p class="hint" style="margin:0">صوّر رمز QR بكاميرا الهاتف فتُسجَّل قهوة واحدة بالتاريخ والوقت مباشرة في ملف الرمز نفسه. ويمكن أيضًا استخدام جهاز مسح.</p>
+  <div class="panel"><div class="field"><label for="cf-in">حقل المسح</label><input id="cf-in" autocomplete="off" inputmode="none" style="direction:ltr;text-align:left" placeholder="COFFEE-…"></div><div id="cf-msg" class="hint"></div></div>
+  ${card('chef','رمز QR للشيف')}${card('mgmt','رمز QR للإدارة')}
+  <h3>تقرير القهوة</h3>
+  <div class="cols"><div class="field"><label for="cf-f">من تاريخ</label><input id="cf-f" type="date" value="${F}" style="direction:ltr"></div>
+  <div class="field"><label for="cf-t">إلى تاريخ</label><input id="cf-t" type="date" value="${T}" style="direction:ltr"></div></div>
+  <div class="chips"><button class="btn sm" data-act="cf-q" data-v="d">يومي</button><button class="btn sm" data-act="cf-q" data-v="w">أسبوعي</button><button class="btn sm" data-act="cf-q" data-v="m">شهري</button></div>
+  <div class="panel">${tbl('chef','ملف الشيف')}${tbl('mgmt','ملف الإدارة')}
+   <button class="btn primary" data-act="cf-exp">طباعة / حفظ PDF</button></div>`;
+}
+function scanView(){const w=S.scan.who,n=w==='chef'?'الشيف':'الإدارة';
+  return `<main style="padding-top:40px;text-align:center"><div class="panel"><div style="font-size:3rem;color:var(--good,#0b6b4d)">✓</div><h2>سُجّلت قهوة واحدة</h2>
+  <p><b>${n}</b></p><p class="hint">${dstr(S.scan.at)} · ${tstr(S.scan.at)}</p><p class="hint">سُجّلت في التقرير مباشرة.</p>
+  <button class="btn primary" data-act="scan-ok" data-notr-x="1">فتح النظام</button></div></main>`}
+function hashScan(){const h=(location.hash||'').slice(1),w=Object.keys(QRH).find(k=>QRH[k]===h);if(!w)return;
+  const l=S.coffee.filter(c=>c.who===w).pop();if(l&&new Date()-l.at<5000)return;
+  const at=new Date();S.coffee.push({who:w,at});S.scan={who:w,at};render()}
+window.addEventListener('hashchange',hashScan);
+function coffeeScan(code){
+  const w=Object.keys(CODES).find(k=>CODES[k]===code.trim().toUpperCase());
+  if(!w){toast('باركود غير معروف');return}
+  S.coffee.push({who:w,at:new Date()});render();toast('سُجّلت قهوة واحدة في ملف '+(w==='chef'?'الشيف':'الإدارة')+' — '+tstr(new Date()));
+  const i=$('#cf-in');if(i)i.focus();
+}
+document.addEventListener('keydown',e=>{if(e.target.id==='cf-in'&&e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';coffeeScan(v)}});
+
+/* ---------- persistence, rollover, late check ---------- */
+const LSK='fs_manage_v1',DRE=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+const PKEYS=['log','notes','present','attendance','hist','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId','lang','day'];
+function ser(){const o={v:1,TASKS,id,nid,EMPS:Object.fromEntries(Object.entries(EMPS)),S:{}};PKEYS.forEach(k=>o.S[k]=S[k]);return JSON.stringify(o)}
+function loadData(raw){const d=JSON.parse(raw,(k,v)=>typeof v==='string'&&DRE.test(v)?new Date(v):v);
+  TASKS.splice(0,TASKS.length,...d.TASKS);id=d.id;nid=d.nid;Object.keys(EMPS).forEach(k=>delete EMPS[k]);Object.assign(EMPS,d.EMPS);PKEYS.forEach(k=>{if(d.S[k]!==undefined)S[k]=d.S[k]})}
+function persist(){try{localStorage.setItem(LSK,ser())}catch(e){}fbPush()}
+function syncHist(){const d=S.day,h={};Object.keys(S.present).forEach(e=>{const a=S.attendance[e]||{};h[e]={st:S.present[e],in:a.in||'',out:a.out||'',why:a.why||''}});S.hist[d]=h}
+function rollover(){const n=new Date(),d=isoD(n);today=n;let ch=false;
+  if(S.day!==d){syncHist();S.day=d;S.present={};S.attendance={};ch=true;
+    TASKS.forEach(t=>{const last=S.log.filter(l=>l.tid===t.id&&!l.void).pop();const age=last?(n-last.at)/864e5:999;
+      const due=t.freq==='أسبوعي'?age>=7:t.freq==='شهري'?age>=30:(!last||isoD(last.at)<d);
+      if(due){t.status='pending';t.note='';if(t.dur0){t.dur=t.dur0;t.dur0=null}t.until=null}})}
+  return ch}
+function checkLate(){const n=new Date();let ch=false;
+  live().forEach(t=>{if(t.status!=='pending'||!t.time||!/^(يومي|كل)/.test(t.freq))return;
+    const [h,m]=t.time.split(':').map(Number),st=new Date(n);st.setHours(h,m,0,0);
+    const end=t.until?new Date(t.until):new Date(st.getTime()+t.dur*60000);
+    if(n>end){if(S.notes.some(x=>x.kind==='late'&&x.tid===t.id&&isoD(x.at)===isoD(n))){t.status='late';return}t.status='late';ch=true;note('late',`انتهت مدة المهمة دون تنفيذ: ${t.title} (${secName(t.sec)}).`,{tid:t.id})}});
+  return ch}
+setInterval(()=>{const a=rollover(),b=checkLate();if((a||b)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))render();else if(a||b)persist()},60000);
+
+/* ---------- items / kinds helpers ---------- */
+function itemsText(v){if(!Array.isArray(v))return '';return v.map(r=>`${r.n}: ${(r.v||[]).join(' / ')}${r.dt?' ('+new Date(r.dt+'T00:00:00').toLocaleDateString('en-GB')+')':''}`).join('، ')}
+function recText(l){const v=l.vals;if(!v)return '';if(Array.isArray(v))return itemsText(v);if(v.train)return `${v.train.title}: ${v.train.score}/${v.train.total} · ${'★'.repeat(v.train.rate)}`;let o=[];if(v.date)o.push(new Date(v.date+'T00:00:00').toLocaleDateString('en-GB'));if(v.rate)o.push('★'.repeat(v.rate));return o.join(' · ')}
+function itemRows(t,d){if(!d.rows)d.rows=[{n:'',v:[],dt:''}];const it=t.items,lb=it.label||'صنف';
+  return `<div class="field"><label>${lb==='آلة'?'الآلات':'الأصناف'}</label>
+  <datalist id="kn">${(t.known||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  ${d.rows.map((r,i)=>`<div class="panel" style="margin-bottom:8px;padding:10px"><div class="sec-head"><b>${lb} ${i+1}</b>${d.rows.length>1?`<button class="btn sm" data-act="row-del" data-v="${i}">حذف</button>`:''}</div>
+   <div class="field"><span class="hint">اسم ${lb}</span><input list="kn" data-rk="${i}" data-rf="n" value="${esc(r.n||'')}" autocomplete="off"></div>
+   ${it.qty&&it.qty.length?`<div class="cols">${it.qty.map((q,j)=>`<div><span class="hint">${esc(q)}</span><input type="number" inputmode="numeric" min="0" data-rk="${i}" data-rf="v" data-ri="${j}" value="${esc((r.v||[])[j]??'')}" style="direction:ltr;text-align:left"></div>`).join('')}</div>`:''}
+   ${it.date?`<div class="field"><span class="hint">التاريخ</span><input type="date" data-rk="${i}" data-rf="dt" value="${esc(r.dt||'')}" style="direction:ltr"></div>`:''}</div>`).join('')}
+  <button class="btn sm" data-act="row-add">+ إضافة ${lb}</button>${d.err==='rows'?'<div class="err">أدخل اسم كل صنف وكل الأعداد والتاريخ.</div>':''}</div>`}
+function mediaHTML(m){const u=m.url;if(m.kind==='image'||/^data:image/.test(u))return `<img src="${esc(u)}" alt="${esc(m.name||'')}" style="max-width:100%;border-radius:8px;margin:6px 0">`;
+  if(m.kind==='video'&&/\.(mp4|webm|ogg)(\?|$)/i.test(u))return `<video src="${esc(u)}" controls style="max-width:100%;border-radius:8px;margin:6px 0"></video>`;
+  return `<p style="margin:4px 0"><a href="${esc(u)}" target="_blank" rel="noopener">${m.kind==='video'?'▶ ':'↗ '}${esc(m.name||u)}</a></p>`}
+function trainBody(p,d){d.tr=d.tr||{ans:[],rate:0,notes:''};const tr=d.tr;
+  return `<div class="panel"><div class="sec-head"><b>${esc(p.title)}</b><span class="chip c-mute">${esc(p.ttype||'')}</span></div>
+   ${(p.media||[]).map(mediaHTML).join('')}${p.link?`<p style="margin:4px 0"><a href="${esc(p.link)}" target="_blank" rel="noopener">↗ رابط الشبكة</a></p>`:''}
+   ${p.stages&&p.stages.length?`<h3>مراحل التدريب</h3><ol style="margin:0;padding-inline-start:22px">${p.stages.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+   ${p.criteria?`<h3>معايير التقييم</h3><p style="margin:0">${esc(p.criteria)}</p>`:''}</div>
+  ${p.tests&&p.tests.length?`<h3>الاختبار</h3>${p.tests.map((q,i)=>{const opts=[q.a].concat(q.w);const sh=opts.map((o,j)=>({o,j})).sort((x,y)=>((x.j+i)%opts.length)-((y.j+i)%opts.length));
+    return `<div class="panel"><b>${i+1}. ${esc(q.q)}</b><div class="list" style="margin-top:8px">${sh.map(x=>`<button class="btn ${tr.ans[i]===x.o?'on-yes':''}" style="text-align:start" data-act="qa" data-v="${i}|${esc(x.o)}">${esc(x.o)}</button>`).join('')}</div></div>`}).join('')}${d.err==='ans'?'<div class="err">أجب عن كل أسئلة الاختبار.</div>':''}`:''}
+  <div class="field"><label>تقييم المتدرب</label><div class="chips">${[1,2,3,4,5].map(n=>`<button class="btn ${tr.rate===n?'on-yes':''}" data-act="rate" data-v="${n}">${n} ★</button>`).join('')}</div>${d.err==='rate'?'<div class="err">اختر التقييم.</div>':''}</div>
+  <div class="field"><label for="tr-n">ملاحظات المدرّب</label><textarea id="tr-n" data-tn="1">${esc(tr.notes||'')}</textarea></div>`}
+function trainCalc(p,d){const tr=d.tr,tot=(p.tests||[]).length;let sc=0;(p.tests||[]).forEach((q,i)=>{if(tr.ans[i]===q.a)sc++});return {title:p.title,pid:p.id,score:sc,total:tot,rate:tr.rate,notes:(tr.notes||'').trim()}}
+function trainOK(p,d){const tr=d.tr||{ans:[],rate:0};if((p.tests||[]).some((_,i)=>tr.ans[i]===undefined)){d.err='ans';return false}if(!tr.rate){d.err='rate';return false}return true}
+function trainLogAdd(p,emp,d,tid){const r=trainCalc(p,d);S.trainLog.push({id:++S.trId,at:new Date(),pid:p.id,ptitle:p.title,emp,score:r.score,total:r.total,rate:r.rate,notes:r.notes,sup:supName(),tid:tid||null});return r}
+function sTrain(){
+  if(S.run){const p=S.train.find(x=>x.id===S.run),d=S.draft;
+   const es=EMPS.all.filter(e=>S.present[e]!=='absent'&&(p.sec==='all'||EMPS[p.sec].includes(e)));
+   return `<button class="back" data-act="tr-back">‹ التدريب</button><h2>${esc(p.title)}</h2>
+   <div class="field"><label for="tr-e">المتدرب</label><select id="tr-e" data-te="1"><option value="">اختر الموظف…</option>${es.map(e=>`<option ${d.temp===e?'selected':''}>${esc(e)}</option>`).join('')}</select>${d.err==='emp'?'<div class="err">اختر المتدرب.</div>':''}</div>
+   ${trainBody(p,d)}<button class="btn primary" data-act="tr-save">حفظ نتيجة التدريب</button>`}
+  return `<h2>التدريب</h2><div class="list">${S.train.map(p=>`<button class="row" data-act="tr-run" data-v="${p.id}"><div class="t"><b>${esc(p.title)}</b><span>${esc(p.ttype||'')} · ${p.sec==='all'?'كل الأقسام':secOrGroup(p.sec)}</span></div></button>`).join('')||'<div class="hint">لا برامج تدريبية بعد. يضيفها المدير.</div>'}</div>`}
+const secOrGroup=i=>{const g=GROUPS().find(x=>x.id===i);return g?g.name:i};
+function readTR(){const f=S.trForm;if(!f||!$('#tr-t'))return;f.title=$('#tr-t').value;f.ttype=$('#tr-k').value;f.sec=$('#tr-s').value;f.stages=$('#tr-st').value;f.criteria=$('#tr-c').value;f.tests=$('#tr-q').value;f.link=$('#tr-l').value}
+function mTrain(){
+  if(S.trForm){const f=S.trForm;
+   return `<button class="back" data-act="tr-fback">‹ التدريب</button><h2>${f.id?'تعديل برنامج':'برنامج تدريبي جديد'}</h2><div class="panel">
+   <div class="field"><label for="tr-t">اسم البرنامج</label><input id="tr-t" value="${esc(f.title||'')}"></div>
+   <div class="field"><label for="tr-k">نوع التدريب (اختر أو اكتب)</label><input id="tr-k" list="tr-types" value="${esc(f.ttype||'')}" autocomplete="off"><datalist id="tr-types"><option value="تدريب عملي"><option value="تدريب نظري"><option value="سلامة الغذاء"><option value="النظافة الشخصية"><option value="استخدام المعدات"><option value="خدمة العملاء"></datalist></div>
+   <div class="field"><label for="tr-s">القسم المعني</label><select id="tr-s"><option value="all" ${f.sec==='all'?'selected':''}>كل الأقسام</option>${GROUPS().map(g=>`<option value="${g.id}" ${f.sec===g.id?'selected':''}>${g.name}</option>`).join('')}</select></div>
+   <div class="field"><label for="tr-st">مراحل التدريب (كل مرحلة في سطر)</label><textarea id="tr-st">${esc(f.stages||'')}</textarea></div>
+   <div class="field"><label for="tr-c">معايير تقييم التدريب</label><textarea id="tr-c">${esc(f.criteria||'')}</textarea></div>
+   <div class="field"><label for="tr-q">اختبار (كل سؤال في سطر: السؤال | الإجابة الصحيحة | خاطئة | خاطئة)</label><textarea id="tr-q" placeholder="ما درجة حرارة الفريزر؟ | -18 | 0 | 5">${esc(f.tests||'')}</textarea></div>
+   <div class="field"><label for="tr-l">رابط من الشبكة (اختياري)</label><input id="tr-l" value="${esc(f.link||'')}" style="direction:ltr;text-align:left" placeholder="https://…"></div>
+   <h3>فيديو أو صور</h3>${(f.media||[]).map((m,i)=>`<div class="sec-head"><span class="hint">${m.kind==='image'?'صورة':m.kind==='video'?'فيديو':'رابط'}: ${esc((m.name||m.url).slice(0,40))}</span><button class="btn sm" data-act="tr-mdel" data-v="${i}">حذف</button></div>`).join('')}
+   <div class="cols"><div class="field"><label for="tr-mk">النوع</label><select id="tr-mk"><option value="video">فيديو (رابط)</option><option value="image">صورة (رابط)</option><option value="link">رابط</option></select></div>
+   <div class="field"><label for="tr-mu">العنوان</label><input id="tr-mu" style="direction:ltr;text-align:left" placeholder="https://…"></div></div>
+   <button class="btn sm" data-act="tr-madd">+ إضافة من الشبكة</button>
+   <div class="field" style="margin-top:10px"><label for="tr-file">أو صورة من جهازك</label><input id="tr-file" type="file" accept="image/*"></div>
+   <button class="btn primary" data-act="tr-save-p">حفظ البرنامج</button></div>`}
+  return `<div class="sec-head"><h2>برامج التدريب</h2><button class="btn primary sm" data-act="tr-new">+ برنامج</button></div>
+  <div class="list">${S.train.map(p=>`<div class="panel"><div class="sec-head"><b>${esc(p.title)}</b><span class="chip c-mute">${esc(p.ttype||'')}</span></div>
+   <div class="hint">${p.sec==='all'?'كل الأقسام':secOrGroup(p.sec)} · ${(p.stages||[]).length} مراحل · ${(p.tests||[]).length} أسئلة · ${(p.media||[]).length} وسائط</div>
+   <div class="chips" style="margin-top:8px"><button class="btn sm" data-act="tr-edit" data-v="${p.id}">تعديل</button><button class="btn sm ${S.delAsk==='p'+p.id?'bad':''}" data-act="tr-del" data-v="${p.id}">${S.delAsk==='p'+p.id?'تأكيد الحذف':'حذف'}</button></div></div>`).join('')||'<div class="hint">لا برامج بعد</div>'}</div>
+  <h3>سجل التدريب</h3><div class="scroll"><table style="min-width:520px"><tr><th>التاريخ</th><th>البرنامج</th><th>المتدرب</th><th>الاختبار</th><th>التقييم</th><th>المشرف</th></tr>${S.trainLog.slice().reverse().map(l=>`<tr><td>${dstr(l.at)} ${tstr(l.at)}</td><td>${esc(l.ptitle)}</td><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${l.total?l.score+'/'+l.total:'—'}</td><td>${'★'.repeat(l.rate)}</td><td>${esc(l.sup)}</td></tr>`).join('')||'<tr><td colspan="6">لا سجلات</td></tr>'}</table></div>`}
+
+/* ---------- Firebase sync (optional: active when apiKey + projectId are filled) ---------- */
+const FB={apiKey:'AIzaSyANsKDXiA4kSnbPhvVO09HkiitWnwB2JDg',projectId:'stock-balance-lbo2j',storageBucket:'stock-balance-lbo2j.firebasestorage.app',messagingSenderId:'692983358741',appId:'1:692983358741:web:9b806eeed6580e2b5a351c'};
+const FBCOL='cc-sop',FBKEYS=['TASKS','ids','EMPS','log','notes','present','attendance','hist','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId'];
+let fbSet=null,fbDel=null,fbReady=false,fbTimer=null;const fbSent={};
+function fbSetStatus(t){const e=document.getElementById('fbst');if(e)e.textContent=t;fbSetStatus.t=t}
+function fbGet(k){return k==='TASKS'?TASKS:k==='ids'?{id,nid}:k==='EMPS'?Object.fromEntries(Object.entries(EMPS)):S[k]}
+function fbApply(k,v){if(k==='TASKS')TASKS.splice(0,TASKS.length,...v);else if(k==='ids'){id=v.id;nid=v.nid}else if(k==='EMPS'){Object.keys(EMPS).forEach(x=>delete EMPS[x]);Object.assign(EMPS,v)}else S[k]=v}
+const CH=300000;
+function fbPush(){if(!fbReady)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>{FBKEYS.forEach(k=>{const j=JSON.stringify(fbGet(k));if(fbSent[k]===j)return;fbSent[k]=j;
+  const n=Math.max(1,Math.ceil(j.length/CH));for(let i=0;i<n;i++)fbSet(k+'__'+i,{k,i,n,j:j.slice(i*CH,(i+1)*CH)});
+  if(fbSent['n_'+k]>n)for(let i=n;i<fbSent['n_'+k];i++)fbDel(k+'__'+i);fbSent['n_'+k]=n})},400)}
+function fbIncoming(docs){const by={};docs.forEach(d=>{(by[d.k]=by[d.k]||[])[d.i]=d});let ch=false,first=!fbReady;
+  FBKEYS.forEach(k=>{const a=by[k];if(!a)return;const n=a[0]&&a[0].n;if(!n||a.length<n||a.slice(0,n).some(x=>!x))return;const j=a.slice(0,n).map(x=>x.j).join('');fbSent['n_'+k]=n;
+    if(fbSent[k]===j)return;try{fbApply(k,JSON.parse(j,(kk,v)=>typeof v==='string'&&DRE.test(v)?new Date(v):v));fbSent[k]=j;ch=true}catch(e){}});
+  fbReady=true;fbSetStatus('متصل ✓');
+  if(first)fbPush();else fbPush();
+  if(ch){persist();if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))render()}}
+async function fbInit(){if(!FB.apiKey||!FB.projectId){fbSetStatus('محلي');return}
+  fbSetStatus('يتصل…');
+  try{const V='10.14.1',A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const app=A.initializeApp({...FB,authDomain:FB.projectId+'.firebaseapp.com'});
+    const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    const col=F.collection(db,FBCOL);fbSet=(id2,o)=>F.setDoc(F.doc(db,FBCOL,id2),o);fbDel=id2=>F.deleteDoc(F.doc(db,FBCOL,id2));
+    F.onSnapshot(col,snap=>{fbIncoming(snap.docs.map(d=>d.data()));fbSetStatus(snap.metadata.fromCache?'محلي (بدون إنترنت)':'متصل ✓')},err=>fbSetStatus('خطأ في الاتصال'));
+  }catch(e){fbSetStatus('خطأ في الاتصال')}}
+/* ---------- render ---------- */
+function render(){
+  rollover();checkLate();syncHist();
+  const a=$('#app');
+  if(S.scan){a.innerHTML=scanView();return}
+  if(!S.role){a.innerHTML=login();return}
+  if(S.role==='m'){
+    S.tab=S.tab||'sum';
+    const v={sum:mSummary,tasks:mTasks,emps:mEmps,notes:mNotes,mine:mMine,cof:cCoffee,tr:mTrain,rep:mReports}[S.tab]();
+    a.innerHTML=shell(v,[['sum','الملخص'],['tasks','المهام'],['emps','الموظفون'],['notes','الإشعارات',unread()||''],['mine','مهامي'],['cof','القهوة'],['tr','التدريب'],['rep','التقارير']]);
+  }else{
+    S.tab=S.tab||'sec';
+    const v={sec:sSections,att:sAttend,cof:cCoffee,tr:sTrain,rep:sReport}[S.tab]();
+    a.innerHTML=shell(v,[['sec','الأقسام'],['att','الحضور'],['cof','القهوة'],['tr','التدريب'],['rep','تقرير الوردية']]);
+  }
+  if(S.task&&$('#emp'))bindCombo();
+  fbSetStatus(fbSetStatus.t||'محلي');persist();
+}
+function bindCombo(){
+  const inp=$('#emp'),ul=$('#sug'),t=task(S.task);
+  const show=()=>{const q=inp.value.trim().toLowerCase();
+    const list=emps(t.sec).filter(e=>!q||e.toLowerCase().includes(q));
+    ul.innerHTML=list.map(e=>`<li role="option" data-e="${esc(e)}">${esc(e)}</li>`).join('')||'<li class="hint">لا نتائج</li>';ul.hidden=false};
+  inp.addEventListener('focus',show);inp.addEventListener('input',()=>{S.draft.emp='';show()});
+  ul.addEventListener('pointerdown',ev=>{const li=ev.target.closest('li[data-e]');if(!li)return;ev.preventDefault();S.draft.emp=li.dataset.e;inp.value=li.dataset.e;ul.hidden=true;inp.blur()});
+  document.querySelectorAll('[data-f]').forEach(i=>i.addEventListener('input',()=>{(S.draft.vals=S.draft.vals||[])[i.dataset.f]=i.value}));
+  const w=$('#why');if(w)w.addEventListener('input',()=>S.draft.why=w.value);
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.combo')){const u=$('#sug');if(u)u.hidden=true}});
+
+/* ---------- actions ---------- */
+document.addEventListener('input',e=>{const el=e.target,d=S.draft;
+  if(el.dataset&&el.dataset.rk!==undefined){const r=(d.rows=d.rows||[])[Number(el.dataset.rk)];if(!r)return;const f=el.dataset.rf;if(f==='n')r.n=el.value;else if(f==='dt')r.dt=el.value;else{r.v=r.v||[];r.v[Number(el.dataset.ri)]=el.value}}
+  else if(el.id==='dd')d.date=el.value;
+  else if(el.dataset&&el.dataset.tn){(d.tr=d.tr||{ans:[],rate:0,notes:''}).notes=el.value}});
+document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.te){S.draft.temp=e.target.value;return}
+  if(['tf-kind','tf-ut','tf-uf'].includes(e.target.id)){readTF();render();return}
+  if(e.target.id==='tr-file'){const fl=e.target.files[0];if(!fl)return;if(fl.size>1500000){toast('الصورة كبيرة، اختر صورة أقل من 1.5 ميغابايت');return}readTR();const fr=new FileReader();fr.onload=()=>{S.trForm.media.push({kind:'image',url:fr.result,name:fl.name});render()};fr.readAsDataURL(fl);return}
+  if(e.target.id==='bk-file'){const fl=e.target.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{try{loadData(fr.result);render();toast('تم استرجاع النسخة')}catch(x){toast('الملف غير صالح')}};fr.readAsText(fl);return}
+  const i=e.target.dataset;
+  if(['cf-f','cf-t'].includes(e.target.id)){S.cfF=$('#cf-f').value||S.cfF;S.cfT=$('#cf-t').value||S.cfT;if(S.cfF>S.cfT){const x=S.cfF;S.cfF=S.cfT;S.cfT=x}render();return}
+  if(['rp-s','rp-f','rp-t'].includes(e.target.id)){S.rpSec=$('#rp-s').value;S.rpF=$('#rp-f').value||S.rpF;S.rpT=$('#rp-t').value||S.rpT;S.exported=false;render();return}
+  if(i.lim!==undefined){S.limits[i.lim].v=Number(e.target.value);toast('تم حفظ الحد الجديد');}
+  if(i.abs!==undefined&&e.target.value){const em=i.abs;S.present[em]='absent';S.attendance[em]={why:e.target.value};
+    note('rep',`${em}: غير موجود (${e.target.value}).`);toast('سُجّل الغياب. استخدم زر التوزيع لتوزيع مهامه.');render()}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,v=b.dataset.v;
+  if(a==='role'){S.role=v;S.tab='';S.sec=null;S.task=null;render()}
+  else if(a==='row-add'){(S.draft.rows=S.draft.rows||[]).push({n:'',v:[],dt:''});render()}
+  else if(a==='row-del'){S.draft.rows.splice(Number(v),1);render()}
+  else if(a==='rate1'){S.draft.rate=Number(v);S.draft.err='';render()}
+  else if(a==='rate'){(S.draft.tr=S.draft.tr||{ans:[],rate:0,notes:''}).rate=Number(v);S.draft.err='';render()}
+  else if(a==='qa'){const [i,o]=[v.slice(0,v.indexOf('|')),v.slice(v.indexOf('|')+1)];(S.draft.tr=S.draft.tr||{ans:[],rate:0,notes:''}).ans[Number(i)]=o;render()}
+  else if(a==='tr-run'){S.run=Number(v);S.draft={};render()}
+  else if(a==='tr-back'){S.run=null;S.draft={};render()}
+  else if(a==='tr-save'){const p=S.train.find(x=>x.id===S.run),d=S.draft;if(!d.temp){d.err='emp';render();return}if(!trainOK(p,d)){render();return}
+    const r=trainLogAdd(p,d.temp,d,null);note('done',`تدريب: ${p.title} — ${d.temp}: ${r.total?r.score+'/'+r.total:'بدون اختبار'}، تقييم ${r.rate}/5.`,{at:new Date()});S.run=null;S.draft={};render();toast('حُفظت نتيجة التدريب')}
+  else if(a==='tr-new'){S.trForm={sec:'all',media:[]};render()}
+  else if(a==='tr-edit'){const p=S.train.find(x=>String(x.id)===v);S.trForm={id:p.id,title:p.title,ttype:p.ttype,sec:p.sec,stages:(p.stages||[]).join('\n'),criteria:p.criteria||'',tests:(p.tests||[]).map(q=>[q.q,q.a,...q.w].join(' | ')).join('\n'),link:p.link||'',media:(p.media||[]).slice()};render()}
+  else if(a==='tr-fback'){S.trForm=null;render()}
+  else if(a==='tr-mdel'){readTR();S.trForm.media.splice(Number(v),1);render()}
+  else if(a==='tr-madd'){readTR();const u=$('#tr-mu').value.trim();if(!/^https?:\/\//.test(u)){toast('اكتب رابطًا يبدأ بـ https');return}S.trForm.media.push({kind:$('#tr-mk').value,url:u,name:u});render()}
+  else if(a==='tr-save-p'){readTR();const f=S.trForm;if(!(f.title||'').trim()){toast('اكتب اسم البرنامج');return}
+    const lines=x=>(x||'').split('\n').map(y=>y.trim()).filter(Boolean);
+    const tests=lines(f.tests).map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=3&&a[0]&&a[1]).map(a=>({q:a[0],a:a[1],w:a.slice(2).filter(Boolean)}));
+    const prog={id:f.id||++S.trId+1000,title:f.title.trim(),ttype:(f.ttype||'').trim(),sec:f.sec||'all',stages:lines(f.stages),criteria:(f.criteria||'').trim(),tests,link:(f.link||'').trim(),media:f.media||[]};
+    const i=S.train.findIndex(x=>x.id===prog.id);if(i>=0)S.train[i]=prog;else S.train.push(prog);S.trForm=null;render();toast('حُفظ البرنامج')}
+  else if(a==='tr-del'){if(S.delAsk==='p'+v){S.train=S.train.filter(x=>String(x.id)!==v);S.delAsk=null;render()}else{S.delAsk='p'+v;render()}}
+  else if(a==='ac-code'){const i=Number(v),c=$('#ac-'+i).value.trim();if(!/^\d{4,}$/.test(c)){toast('رمز الدخول 4 أرقام على الأقل');return}S.accounts[i].code=c;render();toast('تم تغيير الرمز')}
+  else if(a==='bk-exp'){try{const b=new Blob([ser()],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='cc-sop-backup-'+isoD(new Date())+'.json';document.body.appendChild(l);l.click();l.remove()}catch(e){toast('تعذّر التنزيل')}}
+  else if(a==='scan-ok'){S.scan=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render()}
+  else if(a==='cf-sim'){coffeeScan(CODES[v])}
+  else if(a==='cf-q'){const d=new Date(today);S.cfT=isoD(today);if(v==='w')d.setDate(d.getDate()-6);if(v==='m')d.setMonth(d.getMonth()-1);S.cfF=isoD(d);render()}
+  else if(a==='cf-exp'){try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}}
+  else if(a==='lang'){S.lang=S.lang==='en'?'ar':'en';setDir();render()}
+  else if(a==='logout'){S.role=null;S.tab='';S.sec=null;S.task=null;render()}
+  else if(a==='tab'){S.tab=v;S.sec=null;S.task=null;S.mt=null;S.fixing=null;S.attFix=null;S.attTime=null;S.mineForm=false;S.run=null;S.trForm=null;S.tfd=null;render()}
+  else if(a==='acct-open'){S.accountForm=true;render()}
+  else if(a==='acct-cancel'){S.accountForm=false;render()}
+  else if(a==='acct-send'){const n=$('#a-n').value.trim(),e=$('#a-e').value.trim(),c=$('#a-c').value.trim();
+    if(!n){toast('اكتب الاسم أولًا');return}
+    if(!/^\d{4,}$/.test(c)){toast('رمز الدخول 4 أرقام على الأقل');return}
+    if(S.accounts.some(x=>x.name.toLowerCase()===n.toLowerCase())){toast('هذا الاسم مستخدم، اختر اسمًا آخر');return}
+    S.accounts.push({name:n,code:c,role:null,pending:true,email:e});
+    note('acct',`طلب حساب مشرف جديد: ${n}${e?`، بريد ${e}`:''}.`,{accName:n});
+    S.accountForm=false;render();toast('رُفع الطلب. ادخل بالاسم والرمز بعد موافقة المدير.')}
+  else if(a==='signin'){const n=$('#l-n').value.trim().toLowerCase(),c=$('#l-c').value.trim();
+    const ac=S.accounts.find(x=>x.name.toLowerCase()===n&&x.code===c);
+    if(!ac){toast('الاسم أو الرمز غير صحيح');return}
+    if(ac.pending){toast('حسابك بانتظار موافقة المدير');return}
+    S.role=ac.role;S.tab='';S.sec=null;S.task=null;render()}
+  else if(a==='approve'||a==='reject'){const n=S.notes.find(x=>String(x.id)===v);n.done=true;n.result=a==='approve'?'تمت الموافقة':'تم الرفض';
+    if(n.kind==='leave'&&a==='approve'&&n.emp)S.leaves.push({emp:n.emp,days:n.days,from:isoD(n.at),why:n.why});
+    if(n.kind==='acct'){const i=S.accounts.findIndex(x=>x.name===n.accName);
+      if(i>=0){if(a==='approve'){const r=$('#sh-'+v).value;S.accounts[i].pending=false;S.accounts[i].role=r;n.result='تمت الموافقة: '+(r==='sm'?'وردية صباحية':'وردية مسائية')}else S.accounts.splice(i,1)}}
+    render();toast(n.result)}
+  else if(a==='ack'){S.notes.find(x=>String(x.id)===v).done=true;render()}
+  else if(a==='reactivate'){const n=S.notes.find(x=>String(x.id)===v);const m=$('#ext-'+v).value;const t=task(n.tid);
+    t.status='pending';t.dur0=t.dur0||t.dur;t.until=new Date(Date.now()+Number(m)*60000);t.note=`أُعيد تفعيلها بمهلة ${m} دقائق بعد مسامحة المدير`;n.done=true;n.result=`أُعيد تفعيل المهمة بمهلة ${m} دقائق`;render();toast('فُتحت المهمة للمشرف من جديد')}
+  else if(a==='export'){S.rpSec=$('#rp-s').value;S.rpF=$('#rp-f').value||S.rpF;S.rpT=$('#rp-t').value||S.rpT;
+    if(S.rpF>S.rpT){const x=S.rpF;S.rpF=S.rpT;S.rpT=x}S.exported=true;render();toast('تم إنشاء التقرير')}
+  else if(a==='print'){try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}}
+  else if(a==='sec'){S.sec=v;render()}
+  else if(a==='back'){if(S.task){S.task=null;S.draft={};S.fixing=null}else S.sec=null;render()}
+  else if(a==='open'){S.task=Number(v);S.draft={};render()}
+  else if(a==='res'){S.draft.res=v;S.draft.err='';render()}
+  else if(a==='save'){
+    const t=task(S.task),d=S.draft;
+    if(!d.emp||!EMPS[t.sec].includes(d.emp)){d.err='emp';render();return}
+    let vals=null;
+    if(t.kind==='items'&&t.items){const rows=(d.rows||[]).filter(r=>(r.n||'').trim()||(r.v||[]).some(x=>x!==''&&x!==undefined));
+      const bad=!rows.length||rows.some(r=>!(r.n||'').trim()||(t.items.qty||[]).some((_,j)=>(r.v||[])[j]===undefined||r.v[j]==='')||(t.items.date&&!r.dt));
+      if(bad){d.err='rows';render();return}vals=rows.map(r=>({n:r.n.trim(),v:(t.items.qty||[]).map((_,j)=>r.v[j]),dt:r.dt||''}));
+      t.known=Array.from(new Set((t.known||[]).concat(vals.map(r=>r.n))))}
+    if(t.kind==='date'){if(!d.date&&!$('#dd').value){d.err='date';render();return}vals={date:d.date||$('#dd').value}}
+    if(t.kind==='rating'){if(!d.rate){d.err='rate';render();return}d.res='yes';vals={rate:d.rate}}
+    if(t.kind==='training'){const p=S.train.find(x=>x.id===t.prog);if(p){if(!trainOK(p,d)){render();return}const r=trainLogAdd(p,d.emp,d,t.id);d.res='yes';vals={train:r}}else d.res='yes'}
+    if(!d.res){d.err='res';render();return}
+    if(d.res==='no'&&!(d.why||'').trim()){d.err='why';render();return}
+    const now=new Date(),sup=S.role==='sm'?'المشرف الصباحي':'المشرف المسائي';
+    complete(t.id,d.emp,d.res,(d.why||'').trim(),vals,now,sup);
+    if(d.res==='yes')note('done',`تم إكمال المهمة: ${t.title} (${secName(t.sec)}) بواسطة ${d.emp}.`,{at:now});
+    else note('nc',`عدم مطابقة: ${t.title} (${secName(t.sec)}). السبب: ${d.why.trim()}`,{at:now,tid:t.id});
+    S.task=null;S.draft={};render();toast(d.res==='yes'?'تم الحفظ وأُرسل إشعار للمدير':'تم الحفظ وأُرسل تقرير عاجل للمدير')}
+  else if(a==='in'||a==='out'){S.attTime={e:v,kind:a};S.attFix=null;render()}
+  else if(a==='at-cancel'){S.attTime=null;render()}
+  else if(a==='at-save'){const t=$('#at-t').value;if(!t){toast('اكتب الوقت من ورقة الحضور');return}
+    const {e,kind}=S.attTime;S.present[e]=kind==='in'?'in':'out';S.attendance[e]={...(S.attendance[e]||{}),[kind]:t};S.attTime=null;render();toast('سُجّل الوقت المكتوب')}
+  else if(a==='redis'){const [e,sid]=v.split('|');const pend=live().filter(t=>t.sec===sid&&t.status==='pending'&&forShift(t)).length;
+    const others=EMPS[sid].filter(x=>x!==e&&S.present[x]!=='absent');
+    if(!others.length){toast('لا يوجد موظفون آخرون في هذا القسم. المشرف ينفّذ المهام بنفسه.');return}
+    const per=Math.floor(pend/others.length),rest=pend%others.length;
+    toast(`وُزّعت ${pend} مهمة على ${others.length}: ${per} لكل موظف${rest?` والباقي (${rest}) بالتناوب`:''}`)}
+  else if(a==='rp-q'){const d=new Date(today);S.rpT=isoD(today);
+    if(v==='w')d.setDate(d.getDate()-6);else if(v==='m')d.setDate(1);
+    S.rpF=isoD(d);S.exported=false;render()}
+  else if(a==='m-new'){S.mineForm=true;render()}
+  else if(a==='m-back'){S.mineForm=false;render()}
+  else if(a==='m-save'){const t=$('#mf-t').value.trim();if(!t){toast('اكتب عنوان المهمة');return}
+    S.mine.push({id:++S.mineId,title:t,type:$('#mf-k').value.trim()||'نعم / لا',date:$('#mf-d').value||isoD(today),time:$('#mf-h').value||'12:00',notes:$('#mf-n').value.trim(),done:false});
+    S.mineForm=false;render();toast('أُضيفت المهمة وستظهر في التقارير')}
+  else if(a==='m-done'){const x=S.mine.find(y=>String(y.id)===v);x.done=!x.done;render()}
+  else if(a==='m-del'){const x=S.mine.find(y=>String(y.id)===v);if(S.mineDel===x.id){S.mine=S.mine.filter(y=>y!==x);S.mineDel=null;render();toast('حُذفت المهمة')}else{S.mineDel=x.id;render()}}
+  else if(a==='emp-add'){const n=$('#ne-n').value.trim(),g=$('#ne-s').value;
+    if(!n){toast('اكتب اسم الموظف');return}
+    if(EMPS.all.some(x=>x.toLowerCase()===n.toLowerCase())){toast('هذا الاسم موجود');return}
+    EMPS[g].push(n);render();toast('أُضيف الموظف، ويظهر عند المشرف في قائمة قسمه')}
+  else if(a==='emp-del'){if(S.empDel===v){Object.keys(EMPS).forEach(k=>{if(k!=='all')EMPS[k]=EMPS[k].filter(x=>x!==v)});delete S.present[v];S.empDel=null;render();toast('حُذف الموظف')}else{S.empDel=v;render()}}
+  else if(a==='t-new'){S.mt='new';S.tfd=null;render()}
+  else if(a==='t-edit'){S.mt=Number(v);S.delAsk=null;S.tfd=null;render()}
+  else if(a==='t-back'){S.tfd=null;S.mt=null;S.delAsk=null;render()}
+  else if(a==='t-save'){const f=readTF();const title=(f.title||'').trim();if(!title){toast('اكتب عنوان المهمة');return}
+    if(f.kind==='training'&&!f.prog){toast('اختر البرنامج التدريبي');return}
+    const ut=f.ut,time=ut?(f.time||'09:00'):'',dur=Number(f.dur)||30,freq=f.uf?f.freq:'يومي',shift=ut?(time<'16:00'?'m':'e'):(f.sh||'m');
+    const items=f.kind==='items'?{label:(f.label||'').trim()||'صنف',qty:(f.qty||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean),date:!!f.idate}:null;
+    const base={title,time,dur,freq,shift,kind:f.kind,type:(f.type||'').trim()||null,items,prog:f.kind==='training'?Number(f.prog):null,fields:null};
+    if(S.mt==='new'){TASKS.push({id:++id,sec:f.sec,status:'pending',note:'',key:null,...base});toast('أُضيفت المهمة وتظهر للمشرف في ورديتها')}
+    else{Object.assign(task(S.mt),base);toast('تم حفظ التعديل')}
+    S.mt=null;S.tfd=null;render()}
+  else if(a==='t-del'){if(S.delAsk===S.mt){task(S.mt).removed=true;S.mt=null;S.delAsk=null;render();toast('حُذفت المهمة. تسجيلاتها السابقة تبقى في السجل')}else{S.delAsk=S.mt;render()}}
+  else if(a==='fx-open'){S.fixing=Number(v);render()}
+  else if(a==='fx-cancel'){S.fixing=null;render()}
+  else if(a==='fx-save'){const t=task(S.task),rec=S.log.filter(l=>l.tid===t.id&&!l.void).pop();
+    const act=$('#fx-a').value,c=$('#fx-c').value.trim();
+    if(!c){toast('اكتب سبب التغيير');return}
+    const now=new Date(),sup=supName(),old=`${rec.emp} — ${rec.res==='yes'?'منجزة':'غير مطابقة'}`;let nw;
+    if(act==='undo'){rec.void=true;t.status='pending';nw='أُعيدت إلى بانتظار التنفيذ'}
+    else{const em=$('#fx-e').value,r=$('#fx-r').value,n=$('#fx-n').value.trim();
+      if(r==='no'&&!n){toast('اكتب سبب عدم الإنجاز');return}
+      rec.void=true;complete(t.id,em,r,r==='no'?n:'',rec.vals,now,sup);S.log[S.log.length-1].edited=true;nw=`${em} — ${r==='yes'?'منجزة':'غير مطابقة'}`}
+    S.audit.push({what:t.title,old,nw,why:c,sup,at:now});
+    note('fix',`تصحيح من ${sup}: ${t.title}. كان: ${old}. صار: ${nw}. السبب: ${c}`,{at:now});
+    S.fixing=null;if(act==='undo')S.task=null;render();toast('حُفظ التغيير وأُرسل تنبيه للمدير')}
+  else if(a==='af-open'){S.attFix=v;render()}
+  else if(a==='af-cancel'){S.attFix=null;render()}
+  else if(a==='af-save'){const c=$('#af-r').value.trim();if(!c){toast('اكتب سبب التغيير');return}
+    const x=$('#af-a').value,st=S.present[v],a0=S.attendance[v]||{},sup=supName(),now=new Date();
+    const old=st==='absent'?`غير موجود (${a0.why})`:st==='in'?`حاضر ${a0.in||''}`:`انصرف ${a0.out||''}`;let nw;
+    if(x==='cancel'){S.present[v]=undefined;S.attendance[v]={};nw='أُلغي التسجيل'}
+    else{S.attendance[v]={why:x};nw=`غير موجود (${x})`}
+    S.audit.push({what:'حضور: '+v,old,nw,why:c,sup,at:now});
+    note('fix',`تصحيح حضور من ${sup}: ${v}. كان: ${old}. صار: ${nw}. السبب: ${c}`,{at:now});
+    S.attFix=null;render();toast('حُفظ التغيير وأُرسل تنبيه للمدير')}
+  else if(a==='leave'){const em=$('#lv-e').value,d=$('#lv-d').value,r=$('#lv-r').value.trim();
+    if(!r){toast('اكتب سبب الإجازة');return}
+    note('leave',`طلب إجازة قدّمه المشرف: ${em}، ${d} يوم، السبب: ${r}.`,{emp:em,days:Number(d)||1,why:r});toast('رُفع الطلب للمدير بانتظار موافقته');$('#lv-r').value=''}
+  else if(a==='sendrep'){note('rep','تقرير وردية كامل من المشرف: المنجز وغير المنجز والغياب.');toast('رُفع التقرير للمدير')}
+});
+
+/* ---------- language (AR / EN) ---------- */
+const DICT={"# (سفر)": "# (travel)", "# (ظرف عائلي)": "# (family matter)", "# (مرض)": "# (illness)", "سفر": "travel", "ظرف عائلي": "family matter", "مرض": "illness", "# أرقام على الأقل. تدخل به لاحقًا مع اسمك، ولا يراه أحد غيرك.": "At least # digits. You will sign in with it later together with your name; no one else sees it.", "# دقائق": "# minutes", "# دقيقة": "# min", "المدة # دقيقة": "Duration # min", "# صباحًا حتى # مساءً": "# AM to # PM", "# مساءً حتى # مساءً": "# PM to # PM", "# منجزة من # مهمة": "# of # tasks done", "# مهمة": "# tasks", "# موظفين": "# employees", "# مهمة · # موظفين": "# tasks · # employees", "+ مهمة": "+ Task", "+ مهمة جديدة": "+ New task", "أرقام الأيام أمثلة للعرض، وتُحسب من السجل الفعلي في النسخة الحقيقية. لا يحسب النظام الراتب.": "Day counts are sample figures; the real version counts them from the actual record. The system does not calculate salary.", "أسبوعي": "Weekly", "أقسام الوردية": "Shift sections", "أنت وحدك تضيف المهام وتعدّلها وتحذفها. المشرف ينفّذها فقط.": "Only you add, edit and delete tasks. The supervisor only carries them out.", "أيام الفترة": "Days in period", "إجازة": "Leave", "إدارة المهام": "Manage tasks", "إضافة المهمة": "Add task", "إضافة الموظف": "Add employee", "إضافة موظف جديد": "Add a new employee", "إعداد العصير اليومي": "Daily juice preparation", "إعداد عجينة المخروط والكريب والوافل وتوثيق التاريخ": "Cone, crêpe & waffle batter preparation & date documentation", "إلغاء": "Cancel", "إلى تاريخ": "To date", "إنشاء حساب مشرف جديد": "Create a new supervisor account", "اسم الموظف": "Employee name", "اكتب الوقت من ورقة الحضور": "Type the time from the attendance sheet", "اكتب سبب الإجازة": "Write the leave reason", "الآيس كريم": "Ice Cream", "الأصناف المتبقية في نهاية الوردية الصباحية": "Items remaining at the end of the morning shift", "الأصناف المتبقية في نهاية اليوم": "Items remaining at the end of the day", "الأصناف المتبقية من اليوم السابق": "Items remaining from the day before", "الأصناف المستلمة اليوم": "Items received today", "الأقسام": "Sections", "الإجازة": "Leave", "الإشعارات": "Notifications", "الاستحقاق": "Due", "الاسم": "Name", "الاسم أو الرمز غير صحيح": "Name or code is incorrect", "الباركود للقهوة (الشيف والإدارة)": "Coffee barcode (chef & management)", "الباريستا": "Barista", "البريد الإلكتروني (إن وُجد)": "Email (if any)", "التاريخ": "Date", "التاريخ والوقت": "Date & time", "التقارير": "Reports", "التكرار": "Frequency", "التنظيف العميق الأسبوعي للآلة": "Weekly machine deep clean", "التنقل": "Navigation", "الجزء الأول: تقرير القسم": "Part 1: Department report", "الجزء الثالث: مهام المدير الخاصة": "Part 3: Manager's personal tasks", "الجزء الثاني: تقرير الموظفين": "Part 2: Employees report", "الحالة": "Status", "الحضور": "Attendance", "الحضور والانصراف": "Check in & out", "الحفاظ على الحد الأدنى من مخزون المخروط": "Keeping a minimal cone stock on hand", "الحلويات": "Pastry", "الدخول بالاسم والرمز فقط، ولا يحتاج إنترنت.": "Sign in with name and code only; no internet needed.", "السبب": "Reason", "العنوان": "Title", "الغياب": "Absence", "الفريزر يعرض -#°م، تم إبلاغ الصيانة": "Freezer shows -#°C, maintenance notified", "القسم": "Department", "القسم الذي يعمل فيه": "Department he/she works in", "الكاشير": "Cashiers", "الكوكتيلات": "Cocktails", "المخبز": "Bakery", "المخروط والكريب والوافل": "Cone, Crêpes & Waffle", "المدة (دقيقة)": "Duration (min)", "المدير": "Manager", "المدير وحده يحدد النوع. اكتب «عدّ كميات» إذا كانت المهمة تحتاج أعدادًا.": "Only the manager sets the type. Type “Count quantities” if the task needs numbers.", "المشرف — الصباحي": "Supervisor — Morning", "المشرف — المسائي": "Supervisor — Evening", "المشرف — الوردية الصباحية": "Supervisor — Morning shift", "المشرف — الوردية المسائية": "Supervisor — Evening shift", "المعايرة الصباحية لآلة القهوة وتوثيقها": "Morning coffee machine calibration (documented)", "الملخص": "Summary", "الملخص، المهام، الإشعارات، الحدود الحرجة، التقارير": "Summary, tasks, employees, notifications, personal tasks, reports", "المنفّذ": "Done by", "المهام": "Tasks", "المهام المنجزة": "Completed tasks", "المهام غير المنجزة": "Incomplete tasks", "المهمة": "Task", "الموظف": "Employee", "الموظفون": "Employees", "النوع": "Type", "الوردية": "Shift", "الوردية الصباحية (# ص – # م)": "Morning shift (# AM – # PM)", "الوردية المسائية (# م – # م)": "Evening shift (# PM – # PM)", "الوقت": "Time", "اليوم": "Day", "انتهت مدة المهمة دون تنفيذ:": "Task time ended without execution:", "بانتظار التنفيذ": "Waiting to be done", "بريد": "Email", "تأخر": "Late", "تأكيد الحذف": "Confirm delete", "تجهيز الفواكه وفحص التالف وتتبع الأفوكادو": "Daily fruit operation (prep, check over-ripe or damaged fruit, track avocado)", "تحكم كامل": "Full control", "تراها أنت فقط، وتظهر في قسم التقارير.": "Only you see these; they appear in the Reports section.", "تسجيل انصراف": "Record check-out", "تسجيل حضور": "Record check-in", "تصدير تقرير PDF (جزآن)": "Export PDF report (two parts)", "تعبئة آلة السلاش وتوثيق تاريخ التنظيف": "Slush machine refill & cleaning date documentation", "تعديل": "Edit", "تعديل المهمة": "Edit task", "تقرير الوردية": "Shift report", "تم إنشاء التقرير (عرض توضيحي)": "Report created (demo)", "تم الرفض": "Rejected", "تمت": "Done", "تمت المراجعة": "Reviewed", "تمت الموافقة": "Approved", "تنسيق وعرض الآيس كريم اليومي": "Daily ice-cream coordination & presentation", "تنظيف الزجاج": "Glass cleaning", "تنظيف القسم (بداية الوردية)": "Section cleaning (start of shift)", "تنظيف القسم اليومي": "Daily section cleaning", "تنظيف القسم والمعدات (بداية الوردية)": "Section & equipment cleaning (start of shift)", "تنظيف القسم والمعدات (نهاية الوردية)": "Section & equipment cleaning (end of shift)", "تنظيف المحل (المسائي)": "Shop cleaning (evening)", "تنظيف المحل اليومي": "Daily shop cleaning", "تنظيف وتنظيم براد العرض": "Daily display chiller cleaning & organising", "توثيق الأصناف المتبقية (الوردية الصباحية)": "Remaining items documentation (morning shift)", "توثيق الأصناف المتبقية (الوردية المسائية)": "Remaining items documentation (evening shift)", "توثيق تاريخ إنتاج ميري كريم": "Merry cream production date documentation", "توثيق تنظيف آلة ميري كريم": "Merry cream machine cleaning documentation", "توثيق تواريخ الأصناف المستلمة": "Received items date documentation", "حذف": "Delete", "حذف المهمة": "Delete task", "حساب": "Account", "حسابات التجربة: المدير #، المشرف الصباحي #، المشرف المسائي #.": "Demo accounts: Manager #, Morning supervisor #, Evening supervisor #.", "حسن عرض الأصناف": "Keeping items well displayed", "حفظ": "Save", "حفظ التعديل": "Save changes", "حفظ في الملفات": "Save to files", "خروج": "Log out", "دخول": "Sign in", "دخول سريع للتجربة": "Quick demo access", "رؤساء الموظفين": "Staff Leaders", "رفض": "Reject", "رفع التقرير الكامل للمدير": "Send the full report to the manager", "رفع الطلب للمدير": "Send request to the manager", "رمز الدخول": "Access code", "رُفع التقرير للمدير": "Report sent to the manager", "سامحه وأعد تفعيل المهمة": "Excuse it and reactivate the task", "شهري": "Monthly", "طباعة": "Print", "طلب إجازة قدّمه المشرف:": "Leave request filed by the supervisor:", "، # أيام، السبب:": ", # days, reason:", "طلب إجازة لموظف": "Leave request for an employee", "طلب حساب مشرف جديد:": "New supervisor account request:", "عدد الأصناف اليومية": "Daily pastry count (display, received, remaining, expired)", "عدد الأصناف اليومية (نهاية الدوام)": "Daily pastry count (end of shift)", "عدد الأيام": "Number of days", "عدم مطابقة:": "Non-conformity:", "السبب:": "Reason:", "عمال النظافة": "Cleaners", "عمال نظافة المطبخ": "Kitchen Cleaners", "عملية FEFO اليومية": "Daily FEFO operation", "عنوان المهمة": "Task title", "غياب": "Absent", "غير مطابقة": "Non-conforming", "غير منجزة": "Not completed", "غير موجود": "Not found", "غير موجود…": "Not found…", "غيره": "Other", "فحص المستلزمات (المسائي)": "Supplies check (evening)", "فحص حرارة براد العرض": "Display chiller temperature check", "فحص حرارة براد الفواكه": "Fruit chiller temperature check", "فحص حرارة فريزر العرض": "Display freezer temperature check", "فحص مخزون التغليف والتعبئة": "Packaging stock check & preparing for duty", "فحص وإعادة تخزين المستلزمات (مناديل، صابون، معقم، منظفات)": "Daily check & restock supplies (tissue, soap, hand sanitiser, detergent)", "قبل اجتماع الإدارة": "Before the management meeting", "قيد التنفيذ": "In progress", "كل # ساعات": "Every # hours", "كل الأقسام": "All sections", "كل ساعتين": "Every 2 hours", "لا تُعتمد الإجازة قبل موافقة المدير.": "Leave is not final until the manager approves.", "لا مهام لهذه الوردية": "No tasks for this shift", "لا يدخل المشرف الجديد إلا بعد موافقة المدير.": "A new supervisor cannot sign in until the manager approves.", "لم يُسجَّل": "Not recorded", "متأخرة": "Overdue", "مخزون الكيك في برادات العرض": "Daily cake documentation (display chillers)", "مراجعة": "Review", "مراجعة تقارير الأسبوع": "Review the week's reports", "معاينة محتوى ملف PDF · كل الأقسام · من #/#/# إلى #/#/# (# يوم)": "PDF file preview · All sections · from #/#/# to #/#/# (# days)", "ملاحظات": "Notes", "ملخص اليوم — #/#/#": "Today's summary — #/#/#", "ملف واحد: الجزء الأول للمهام والإنجاز، والثاني للموظفين والحضور والإجازات والغياب، والثالث لمهامك الخاصة.": "One file: Part 1 for tasks and completion, Part 2 for employees, attendance, leave and absence, Part 3 for your personal tasks.", "من تاريخ": "From date", "منجزة": "Completed", "مهامي": "My tasks", "مهامي الخاصة": "My personal tasks", "مهمة جديدة": "New task", "مهمة خاصة جديدة": "New personal task", "موافقة": "Approve", "نسخة تجريبية للعرض: البيانات أمثلة من أقسامكم ولا تُحفظ بعد إغلاق الصفحة.": "Demo version: the data are examples from your departments and are not saved after the page is closed.", "نظام سلامة الغذاء": "Food Safety System", "نوع المهمة (اختر أو اكتب)": "Task type (choose or type)", "واتساب": "WhatsApp", "وردية صباحية": "Morning shift", "وردية مسائية": "Evening shift", "ورقة حساب مخزون المواد الشهرية": "Monthly stock assessment sheet", "وقت البداية": "Start time", "وقت الدخول (من ورقة الحضور)": "Check-in time (from the attendance sheet)", "يشمل المنجز وغير المنجز والغياب بالوقت التلقائي.": "Includes completed, not completed and absence, with automatic time.", "يومي": "Daily", "‹ الأقسام": "‹ Sections", "‹ المهام": "‹ Tasks", "‹ مهامي": "‹ My tasks", "نعم / لا": "Yes / No", "عدّ كميات": "Count quantities", "توثيق تاريخ": "Date documentation", "تنظيف": "Cleaning", "فحص حرارة": "Temperature check", "فحص مخزون": "Stock check", "تحضير": "Preparation", "باقي الأقسام": "Other sections", "لا نتائج": "No results", "نعم": "Yes", "لا": "No", "المعروض": "Display", "المستلم": "Received", "المتبقي": "Remaining", "المنتهي الصلاحية": "Expired", "الكمية": "Quantity", "الأعداد": "Quantities", "المشرف الصباحي": "Morning supervisor", "المشرف المسائي": "Evening supervisor", "المشرف —": "Supervisor —", "الصباحي": "Morning", "المسائي": "Evening", "°م": "°C", "ملخص اليوم —": "Today's summary —", "معدّلة": "Edited", "لا شيء بعد": "Nothing yet", "سجل التعديلات والتراجع": "Edit & undo log", "ما تغيّر": "What changed", "كان": "Was", "صار": "Now", "بواسطة": "By", "التسجيلات الأصلية تبقى محفوظة ولا تُمسح.": "Original records stay saved and are never erased.", "تقرير": "Report", "تصحيح": "Correction", "تمت المعالجة": "Handled", "لا إشعارات": "No notifications", "حاضر": "Present", "انصرف": "Left", "معاينة محتوى ملف PDF": "PDF file preview", "· من": "· from", "إلى": "to", "يوم)": "days)", "منجزة من": "completed of", "مهمة": "tasks", "موظفين": "employees", "لا سجلات مهام في هذه الفترة. العرض التجريبي فيه بيانات اليوم فقط.": "No task records in this period. The demo only holds today's data.", "لا مهام خاصة في هذه الفترة.": "No personal tasks in this period.", "· المدة": "· Duration", "دقيقة": "min", "انتهت مدة المهمة (": "Task time ended (", "دقيقة). أُرسل إشعار للمدير، ولا يمكن التنفيذ إلا بعد أن يعيد المدير تفعيلها.": "min). The manager was notified, and it can only be done after the manager reactivates it.", "نفّذها:": "Done by:", "· الوقت:": "· Time:", "التاريخ:": "Date:", "موعدها": "Due at", "الموظف الذي نفّذها": "Employee who did it", "اضغط أو اكتب أول حرف من الاسم": "Tap or type the first letter of the name", "اختر اسم الموظف من القائمة.": "Choose the employee name from the list.", "أدخل كل الأعداد.": "Enter all quantities.", "هل أُنجزت المهمة؟": "Was the task completed?", "اختر نعم أو لا.": "Choose yes or no.", "سبب عدم الإنجاز أو عدم المطابقة (إلزامي)": "Reason for non-completion or non-conformity (required)", "لا يمكن الحفظ بدون كتابة السبب.": "Cannot save without writing the reason.", "التاريخ والوقت يُسجَّلان تلقائيًا من التابلت عند الحفظ.": "Date and time are recorded automatically from the tablet on save.", "توزيع مهامه على الباقين": "Redistribute his/her tasks to the others", "تصحيح أو تراجع": "Correct or undo", "ماذا تريد؟": "What do you want?", "تصحيح الموظف أو النتيجة": "Correct the employee or the result", "إلغاء الإنجاز وإعادة المهمة": "Cancel completion and reopen the task", "النتيجة": "Result", "سبب عدم الإنجاز (إذا كانت النتيجة لا)": "Reason for non-completion (if the result is No)", "سبب التغيير (إلزامي)": "Reason for the change (required)", "حفظ التغيير": "Save change", "التسجيل الأصلي يبقى في السجل، ويصل المدير تنبيه بالتغيير.": "The original record stays in the log, and the manager is notified of the change.", "وقت الدخول": "Check-in time", "وقت الخروج": "Check-out time", "(من ورقة الحضور)": "(from the attendance sheet)", "تغيير السبب إلى إجازة": "Change reason to leave", "تغيير السبب إلى غياب": "Change reason to absence", "تغيير السبب إلى غيره": "Change reason to other", "إلغاء حالة الغياب": "Cancel absence status", "إلغاء التسجيل": "Cancel record", "التصحيح": "Correction", "لا مهام": "No tasks", "إعادة فتح": "Reopen", "لا مهام خاصة بعد": "No personal tasks yet", "لا موظفين": "No employees", "سُجّل الغياب. استخدم زر التوزيع لتوزيع مهامه.": "Absence recorded. Use the redistribute button to share his/her tasks.", "اكتب الاسم أولًا": "Write the name first", "رمز الدخول 4 أرقام على الأقل": "The access code must be at least 4 digits", "هذا الاسم مستخدم، اختر اسمًا آخر": "This name is taken, choose another", "، بريد": ", email", "رُفع الطلب. ادخل بالاسم والرمز بعد موافقة المدير.": "Request sent. Sign in with your name and code after the manager approves.", "حسابك بانتظار موافقة المدير": "Your account is waiting for the manager's approval", "أُعيد تفعيلها بمهلة": "Reactivated with a time allowance of", "دقائق بعد مسامحة المدير": "minutes after the manager excused it", "أُعيد تفعيل المهمة بمهلة": "Task reactivated with a time allowance of", "دقائق": "minutes", "فُتحت المهمة للمشرف من جديد": "The task was reopened for the supervisor", "تم إكمال المهمة:": "Task completed:", ") بواسطة": ") by", "). السبب:": "). Reason:", "تم الحفظ وأُرسل إشعار للمدير": "Saved and a notification was sent to the manager", "تم الحفظ وأُرسل تقرير عاجل للمدير": "Saved and an urgent report was sent to the manager", "سُجّل الوقت المكتوب": "The typed time was recorded", "لا يوجد موظفون آخرون في هذا القسم. المشرف ينفّذ المهام بنفسه.": "There are no other employees in this department. The supervisor does the tasks personally.", "وُزّعت": "Distributed", "مهمة على": "tasks over", "لكل موظف": "per employee", "والباقي (": "and the remainder (", ") بالتناوب": ") in rotation", "اكتب عنوان المهمة": "Write the task title", "أُضيفت المهمة وستظهر في التقارير": "Task added and will appear in the reports", "حُذفت المهمة": "Task deleted", "اكتب اسم الموظف": "Write the employee name", "هذا الاسم موجود": "This name already exists", "أُضيف الموظف، ويظهر عند المشرف في قائمة قسمه": "Employee added; he/she appears in the supervisor's department list", "حُذف الموظف": "Employee deleted", "أُضيفت المهمة وتظهر للمشرف في ورديتها": "Task added and appears for the supervisor in its shift", "تم حفظ التعديل": "Changes saved", "حُذفت المهمة. تسجيلاتها السابقة تبقى في السجل": "Task deleted. Its previous records stay in the log", "اكتب سبب التغيير": "Write the reason for the change", "أُعيدت إلى بانتظار التنفيذ": "Reset to waiting to be done", "اكتب سبب عدم الإنجاز": "Write the reason for non-completion", "تصحيح من": "Correction by", ". كان:": ". Was:", ". صار:": ". Now:", ". السبب:": ". Reason:", "حُفظ التغيير وأُرسل تنبيه للمدير": "Change saved and the manager was notified", "أُلغي التسجيل": "Record cancelled", "حضور:": "Attendance:", "تصحيح حضور من": "Attendance correction by", "يوم، السبب:": "days, reason:", "رُفع الطلب للمدير بانتظار موافقته": "Request sent to the manager, waiting for approval", "تقرير وردية كامل من المشرف: المنجز وغير المنجز والغياب.": "Full shift report from the supervisor: completed, not completed and absence.", "أُرسل": "Sent", "اختر الموظف من القائمة": "Choose the employee from the list", "السبب: ": "Reason: ", "‹ ": "‹ ", "القهوة": "Coffee", "# اليوم": "# today", "اضغط في الحقل ثم امسح الباركود بجهاز المسح. كل مسحة تسجّل قهوة واحدة بالتاريخ والوقت تلقائيًا في ملف الباركود نفسه.": "Tap the field, then scan the barcode with the scanner. Each scan records one coffee with the date and time automatically in that barcode's own file.", "حقل المسح": "Hand-scanner field", "باركود الشيف": "Chef QR code", "باركود الإدارة": "Management QR code", "محاكاة مسح الباركود": "Simulate scan", "تقرير القهوة": "Coffee report", "ملف الشيف": "Chef file", "ملف الإدارة": "Management file", "قهوة": "coffee", "لا تسجيلات في هذه الفترة": "No records in this period", "تصدير تقرير القهوة PDF": "Export coffee report PDF", "تم إنشاء تقرير القهوة (عرض توضيحي)": "Coffee report created (demo)", "باركود غير معروف": "Unknown barcode", "سُجّلت قهوة واحدة في ملف": "One coffee recorded in the file of", "الشيف": "the chef", "الإدارة": "management", "— ": "— ", "رمز QR للشيف": "Chef QR code", "رمز QR للإدارة": "Management QR code", "صوّر رمز QR بكاميرا الهاتف فتُسجَّل قهوة مباشرة": "Scan the QR code with the phone camera and a coffee is recorded directly", "صوّر رمز QR بكاميرا الهاتف فتُسجَّل قهوة واحدة بالتاريخ والوقت مباشرة في ملف الرمز نفسه. ويمكن أيضًا استخدام جهاز مسح.": "Scan the QR code with the phone camera and one coffee is recorded directly with the date and time in that code's own file. A hand scanner also works.", "سُجّلت قهوة واحدة": "One coffee recorded", "سُجّلت في التقرير مباشرة.": "Recorded in the report directly.", "فتح النظام": "Open the system", "وقتية": "Timed", "تعداد أصناف": "Item count", "تقييم": "Rating", "برنامج تدريبي": "Training program", "صنف": "item", "آلة": "machine", "تقرير سلامة الغذاء —": "Food safety report —", "قهوة: الشيف": "Coffee: chef", "تم": "Done", "لم يتم:": "Not done:", "محتوى ملف PDF ·": "PDF file content ·", "السبب / التفاصيل": "Reason / details", "لا سجلات مهام في هذه الفترة.": "No task records in this period.", "غير منفّذة حتى الآن": "Not done yet", "أيام الحضور": "Days present", "الجزء الرابع: القهوة والتدريب": "Part 4: Coffee & training", "قهوة الشيف:": "Chef coffee:", "· قهوة الإدارة:": "· Management coffee:", "البرنامج": "Program", "المتدرب": "Trainee", "الاختبار": "Test", "التقييم": "Rating", "لا تدريب في هذه الفترة.": "No training in this period.", "لا يحسب النظام الراتب.": "The system does not calculate salary.", "طباعة / حفظ PDF": "Print / save PDF", "عرض التقرير": "Show report", "الأول للمهام والإنجاز، والثاني للموظفين والحضور والإجازات والغياب، والثالث لمهامك الخاصة، والرابع للقهوة والتدريب.": "Part 1: tasks and completion; Part 2: employees, attendance, leave and absence; Part 3: your personal tasks; Part 4: coffee and training.", "مهمة ·": "tasks ·", "بدون وقت محدد": "No fixed time", "اختر التاريخ.": "Choose the date.", "اختر التقييم.": "Choose the rating.", "لم يُربط برنامج تدريبي بهذه المهمة.": "No training program is linked to this task.", "طبيعة المهمة": "Task nature", "نوع المهمة (اكتب تسمية تظهر للمشرف، اختياري)": "Task type (a label shown to the supervisor, optional)", "القائمة تضم (اختر أو اكتب)": "The list contains (choose or type)", "حقول الكمية (افصل بفاصلة، واتركه فارغًا بلا كمية)": "Quantity fields (comma-separated; leave empty for none)", "المعروض، المستلم، المتبقي": "Display, Received, Remaining", "إضافة حقل التاريخ لكل عنصر": "Add a date field to each entry", "البرنامج التدريبي": "Training program", "اختر…": "Choose…", "استخدام وقت البداية والمدة": "Use start time and duration", "صباحية": "Morning", "مسائية": "Evening", "كلتاهما": "Both", "استخدام التكرار": "Use frequency", "الحسابات ورموز الدخول": "Accounts & access codes", "رمز جديد": "New code", "تغيير": "Change", "نسخة احتياطية": "Backup", "البيانات محفوظة على هذا الجهاز فقط. نزّل نسخة احتياطية بانتظام.": "Data is saved on this device only. Download a backup regularly.", "تنزيل نسخة احتياطية": "Download backup", "استرجاع نسخة": "Restore backup", "الآلات": "Machines", "الأصناف": "Items", "اسم": "Name of", "+ إضافة": "+ Add", "أدخل اسم كل صنف وكل الأعداد والتاريخ.": "Enter every item's name, all quantities and the date.", "↗ رابط الشبكة": "↗ Network link", "مراحل التدريب": "Training stages", "معايير التقييم": "Evaluation criteria", "أجب عن كل أسئلة الاختبار.": "Answer all test questions.", "تقييم المتدرب": "Trainee rating", "ملاحظات المدرّب": "Trainer notes", "‹ التدريب": "‹ Training", "اختر الموظف…": "Choose employee…", "اختر المتدرب.": "Choose the trainee.", "حفظ نتيجة التدريب": "Save training result", "التدريب": "Training", "لا برامج تدريبية بعد. يضيفها المدير.": "No training programs yet. The manager adds them.", "تعديل برنامج": "Edit program", "برنامج تدريبي جديد": "New training program", "اسم البرنامج": "Program name", "نوع التدريب (اختر أو اكتب)": "Training type (choose or type)", "تدريب عملي": "Practical training", "تدريب نظري": "Theory training", "سلامة الغذاء": "Food safety", "النظافة الشخصية": "Personal hygiene", "استخدام المعدات": "Equipment use", "خدمة العملاء": "Customer service", "القسم المعني": "Department concerned", "مراحل التدريب (كل مرحلة في سطر)": "Training stages (one per line)", "معايير تقييم التدريب": "Training evaluation criteria", "اختبار (كل سؤال في سطر: السؤال | الإجابة الصحيحة | خاطئة | خاطئة)": "Test (one question per line: question | correct answer | wrong | wrong)", "رابط من الشبكة (اختياري)": "Network link (optional)", "فيديو أو صور": "Video or images", "صورة": "Image", "فيديو": "Video", "رابط": "Link", "فيديو (رابط)": "Video (link)", "صورة (رابط)": "Image (link)", "+ إضافة من الشبكة": "+ Add from network", "أو صورة من جهازك": "Or an image from your device", "حفظ البرنامج": "Save program", "برامج التدريب": "Training programs", "+ برنامج": "+ Program", "مراحل ·": "stages ·", "أسئلة ·": "questions ·", "وسائط": "media", "لا برامج بعد": "No programs yet", "سجل التدريب": "Training log", "المشرف": "Supervisor", "لا سجلات": "No records", "الصورة كبيرة، اختر صورة أقل من 1.5 ميغابايت": "Image too large; choose one under 1.5 MB", "تم استرجاع النسخة": "Backup restored", "الملف غير صالح": "Invalid file", "تدريب:": "Training:", "بدون اختبار": "no test", "، تقييم": ", rating", "حُفظت نتيجة التدريب": "Training result saved", "اكتب رابطًا يبدأ بـ https": "Type a link starting with https", "اكتب اسم البرنامج": "Write the program name", "حُفظ البرنامج": "Program saved", "تم تغيير الرمز": "Code changed", "تعذّر التنزيل": "Download failed", "الطباعة غير متاحة هنا": "Printing is not available here", "تم إنشاء التقرير": "Report created", "اختر البرنامج التدريبي": "Choose the training program", "حفظ نتيجة": "Save result", "نوع المهمة": "Task type", "ملخص اليوم": "Today's summary", "محلي": "local", "متصل ✓": "online ✓", "يتصل…": "connecting…", "محلي (بدون إنترنت)": "local (offline)", "خطأ في الاتصال": "connection error"};
+const DK=Object.keys(DICT).sort((a,b)=>b.length-a.length);
+const DX=DK.filter(k=>k.length>4||/\s/.test(k)).map(k=>{let n=0;const rx=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/#/g,()=>'(\\d+)'),'g');let v=DICT[k].replace(/#/g,()=>'$'+(++n));return [rx,v]});
+const hasAr=t=>/[\u0600-\u06FF]/.test(t);
+function trOne(t){
+  const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core||!hasAr(core))return t;
+  const ex=k=>{const n=k.replace(/\d+/g,'#');return DICT[k]||null};
+  if(DICT[core])return m[1]+DICT[core]+m[3];
+  let r=core;
+  if(r.includes(' · ')){r=r.split(' · ').map(x=>trOne(x)).join(' · ');if(!hasAr(r))return m[1]+r+m[3];}
+  for(const [rx,v] of DX)r=r.replace(rx,v);
+  return m[1]+r+m[3];
+}
+function trNode(root){
+  if(S.lang!=='en')return;
+  if(root.nodeType===3){if(root.parentNode&&root.parentNode.closest&&root.parentNode.closest('[data-notr],script,style'))return;const v=trOne(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return}
+  if(root.nodeType!==1||root.closest('[data-notr]')||/^(SCRIPT|STYLE)$/.test(root.tagName))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=w.nextNode())L.push(n);
+  L.forEach(x=>{if(x.parentNode.closest('[data-notr]'))return;const v=trOne(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v});
+  root.querySelectorAll('[placeholder],[aria-label],[title],option[value]').forEach(e=>['placeholder','aria-label','title','value'].forEach(k=>{if(k==='value'&&e.tagName!=='OPTION')return;const v=e.getAttribute(k);if(v&&hasAr(v)){const t=trOne(v);if(t!==v)e.setAttribute(k,t)}}));
+  if(root.matches&&root.matches('option[value]')){const v=root.getAttribute('value');if(hasAr(v))root.setAttribute('value',trOne(v))}
+}
+function setDir(){const d=S.lang==='en'?'ltr':'rtl';document.documentElement.dir=d;document.documentElement.lang=S.lang;$('#app').dir=d;$('#app').lang=S.lang;document.body.classList.toggle('en',S.lang==='en')}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(trNode))).observe(document.body,{childList:true,subtree:true});
+try{const raw=localStorage.getItem(LSK);if(raw)loadData(raw)}catch(e){}
+setInterval(()=>{const c=$('#clock');if(c)c.textContent=tstr(new Date())},20000);
+render();hashScan();fbInit();
+</script>
