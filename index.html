@@ -2879,7 +2879,7 @@ function mTrain(){
   <h3>سجل التدريب</h3><div class="scroll"><table style="min-width:520px"><tr><th>التاريخ</th><th>البرنامج</th><th>المتدرب</th><th>الاختبار</th><th>التقييم</th><th>المشرف</th></tr>${S.trainLog.slice().reverse().map(l=>`<tr><td>${dstr(l.at)} ${tstr(l.at)}</td><td>${esc(l.ptitle)}</td><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${l.total?l.score+'/'+l.total:'—'}</td><td>${'★'.repeat(l.rate)}</td><td>${esc(l.sup)}</td></tr>`).join('')||'<tr><td colspan="6">لا سجلات</td></tr>'}</table></div>`}
 
 /* ---------- Firebase sync (optional: active when apiKey + projectId are filled) ---------- */
-const FB={apiKey:'AIzaSyBM7xuGmcv_oB3-xyJ_nlYq6NbZPFhaky8',projectId:'cc-sop',storageBucket:'cc-sop.firebasestorage.app',messagingSenderId:'81371999793',appId:'1:81371999793:web:df0e4144ed6bbb46682f10'};
+const FB={apiKey:'AIzaSyBg3oK7T3-jC8ZBkfUY-vgIzLLmg0I5UBU',projectId:'sa-co-3b547',storageBucket:'sa-co-3b547.firebasestorage.app',messagingSenderId:'268531875837',appId:'1:268531875837:web:c0a635b5a95f847ef92394'};
 const FBCOL='cc-sop',FBKEYS=['TASKS','ids','EMPS','log','notes','present','attendance','hist','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId'];
 let fbSet=null,fbDel=null,fbReady=false,fbTimer=null;const fbSent={};
 function fbSetStatus(t){const e=document.getElementById('fbst');if(e)e.textContent=t;fbSetStatus.t=t}
