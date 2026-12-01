@@ -2805,7 +2805,7 @@ function cCoffee(){
 function scanView(){const w=S.scan.who,n=w==='chef'?'الشيف':'الإدارة',st=S.scan.st||'ok';
   const msg={pending:['…','جارٍ تسجيل القهوة','يرجى الانتظار'],ok:['✓','سُجّلت قهوة واحدة','سُجّلت في التقرير مباشرة.'],queued:['…','لا يوجد اتصال','ستُسجَّل تلقائيًا عند عودة الإنترنت. أبقِ الصفحة مفتوحة.'],fail:['✕','تعذّر تسجيل القهوة','تحقق من الإنترنت وأعد مسح الرمز.']}[st];
   return `<main style="padding-top:40px;text-align:center"><div class="panel"><div style="font-size:3rem;color:var(--${st==='fail'?'bad':'good'})">${msg[0]}</div><h2>${msg[1]}</h2>
-  <p><b>${n}</b></p><p class="hint">${dstr(S.scan.at)} · ${tstr(S.scan.at)}</p><p class="hint">${msg[2]}</p>
+  <p><b>${n}</b></p><p class="hint">${dstr(S.scan.at)} · ${tstr(S.scan.at)}</p><p class="hint">${msg[2]}</p>${S.scan.err&&st==='fail'?`<p class="hint" dir="ltr" data-notr style="word-break:break-all">${esc(S.scan.err)}</p>`:''}
   <button class="btn primary" data-act="scan-ok">فتح النظام</button></div></main>`}
 function hashScan(){const h=(location.hash||'').slice(1),w=Object.keys(QRH).find(k=>QRH[k]===h);if(!w)return;
   try{const l=+sessionStorage.getItem('cc_ls_'+w)||0;if(Date.now()-l<15000)return;sessionStorage.setItem('cc_ls_'+w,String(Date.now()))}catch(e){}
@@ -2813,9 +2813,9 @@ function hashScan(){const h=(location.hash||'').slice(1),w=Object.keys(QRH).find
   if(!FBMODE){S.coffee.push({who:w,at});S.scan={who:w,at,st:'ok'};render();return}
   S.scan={who:w,at,st:'pending'};render();
   (async()=>{for(let i=0;i<48&&!FA;i++)await new Promise(r=>setTimeout(r,250));
-    if(!FA){if(S.scan){S.scan.st='fail';render()}return}
+    if(!FA){if(S.scan){S.scan.st='fail';S.scan.err='no-firebase (تعذّر تحميل Firebase)';render()}return}
     const tm=setTimeout(()=>{if(S.scan&&S.scan.st==='pending'){S.scan.st='queued';render()}},8000);
-    try{await FA.scan(w);if(S.scan)S.scan.st='ok'}catch(e){console.warn(e);if(S.scan)S.scan.st='fail'}
+    try{await FA.scan(w);if(S.scan)S.scan.st='ok'}catch(e){console.warn(e);if(S.scan){S.scan.st='fail';S.scan.err=String(e&&(e.code||e.message)||e)}}
     clearTimeout(tm);if(S.scan)render()})()}
 document.addEventListener('keydown',e=>{if(e.target.id==='cf-in'&&e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';coffeeScan(v)}});
 
@@ -3015,6 +3015,17 @@ function pdfDownload(){if(!PDF)return;const a=document.createElement('a');a.href
 function pdfShare(){if(!PDF)return;const file=new File([PDF.blob],PDF.name,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'cc-sop'}).catch(()=>{});
   else{pdfDownload();toast('نُزّل الملف. أرسله من واتساب يدويًا')}}
+
+function printEl(el){
+  const c=el.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('.noprint,button,a.btn,script').forEach(x=>x.remove());
+  const css=Array.from(document.querySelectorAll('style')).map(x=>x.textContent).join('\n');
+  const vars='--bg:#fff;--surface:#fff;--surface2:#f1f1f1;--fg:#111;--muted:#555;--line:#ccc;--accent:#0e6b4e;--accent-soft:#d9efe4;--good:#17803d;--good-soft:#dcf3e3;--warn:#a85a05;--warn-soft:#fbead2;--bad:#b3261e;--bad-soft:#fbe0dd;color-scheme:light';
+  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  const d=f.contentDocument;d.open();
+  d.write('<!doctype html><html dir="'+(S.lang==='en'?'ltr':'rtl')+'" style="'+vars+'"><head><meta charset="utf-8"><title>cc-sop</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"><style>'+css+'</style><style>@page{size:A4;margin:10mm}html,body{background:#fff!important;color:#111!important;margin:0;padding:0;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.scroll{overflow:visible!important}table{width:100%!important;min-width:0!important;font-size:11px}tr,h3,h4{break-inside:avoid}h3,h4{break-after:avoid}thead{display:table-header-group}.panel,.card{box-shadow:none}</style></head><body><div class="app" style="max-width:none;padding:0">'+c.outerHTML+'</div></body></html>');
+  d.close();
+  const go=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('الطباعة غير متاحة هنا')}setTimeout(()=>f.remove(),60000)};
+  setTimeout(go,700)}
 /* ---------- render ---------- */
 function render(){
   rollover();checkLate();syncHist();
@@ -3127,7 +3138,7 @@ document.addEventListener('click',e=>{
     t.status='pending';t.dur0=t.dur0||t.dur;t.until=new Date(Date.now()+Number(m)*60000);t.note=`أُعيد تفعيلها بمهلة ${m} دقائق بعد مسامحة المدير`;n.done=true;n.result=`أُعيد تفعيل المهمة بمهلة ${m} دقائق`;render();toast('فُتحت المهمة للمشرف من جديد')}
   else if(a==='export'){S.rpSec=$('#rp-s').value;S.rpF=$('#rp-f').value||S.rpF;S.rpT=$('#rp-t').value||S.rpT;
     if(S.rpF>S.rpT){const x=S.rpF;S.rpF=S.rpT;S.rpT=x}S.exported=true;render();toast('تم إنشاء التقرير')}
-  else if(a==='print'){const el=document.getElementById(v);if(!el)return;document.body.classList.add('printing');el.classList.add('ptarget');try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}setTimeout(()=>{document.body.classList.remove('printing');el.classList.remove('ptarget')},800)}
+  else if(a==='print'){const el=document.getElementById(v);if(!el)return;printEl(el)}
   else if(a==='pdf-make'){makePDF(v)}
   else if(a==='pdf-dl'){pdfDownload()}
   else if(a==='pdf-share'){pdfShare()}
