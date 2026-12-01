@@ -2972,7 +2972,7 @@ async function fbInit(){if(!FBMODE){fbSetStatus('محلي');return}
       removeUser:uid=>F.deleteDoc(F.doc(db,'users',uid)),
       scan:who=>F.addDoc(F.collection(db,'coffee_scans'),{who,t:SCANT,at:F.serverTimestamp()}),
       listenScans:cb=>F.onSnapshot(F.collection(db,'coffee_scans'),snap=>cb(snap.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return {id:d.id,who:x.who,at:x.at.toDate()}})),()=>{}),
-      listen:(col,cb,st)=>F.onSnapshot(col,snap=>{cb(snap.docs.map(d=>d.data()));st(snap.metadata.fromCache?'محلي (بدون إنترنت)':'متصل ✓')},err=>st('خطأ في الصلاحيات'))
+      listen:(col,cb,st)=>{let first=true;return F.onSnapshot(col,{includeMetadataChanges:true},snap=>{if(first||snap.docChanges().length){first=false;cb(snap.docs.map(d=>d.data()))}st(snap.metadata.fromCache&&!navigator.onLine?'محلي (بدون إنترنت)':snap.metadata.fromCache?'يتصل…':'متصل ✓')},err=>st('خطأ في الصلاحيات'))}
     };
     FA.setupExists().then(x=>{S.setupExists=x;if(!S.role)render()});
     AU.onAuthStateChanged(auth,u=>{if(fbRegistering)return;if(!u){fbStop();S.role=null;S.uid=null;render();return}fbLoadProfile(u)});
