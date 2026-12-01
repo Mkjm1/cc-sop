@@ -91,7 +91,7 @@ textarea{min-height:84px;resize:vertical}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}}}
 body.en td,body.en th{text-align:left!important}
 body.en .tab{font-size:.68rem}
-@media print{body.printing *{visibility:hidden!important}body.printing .ptarget,body.printing .ptarget *{visibility:visible!important}body.printing .ptarget{position:absolute;left:0;top:0;width:100%;background:#fff}body.printing .noprint{display:none!important}}
+@media print{body.printing *{visibility:hidden!important}body.printing .ptarget,body.printing .ptarget *{visibility:visible!important}body.printing .ptarget{position:absolute;left:0;top:0;width:100%;background:#fff}body.printing .noprint{display:none!important}@page{size:A4;margin:10mm}html,body.printing{background:#fff!important;color:#111!important;--bg:#fff;--surface:#fff;--surface2:#f1f1f1;--fg:#111;--muted:#555;--line:#ccc;--accent:#0e6b4e;--accent-soft:#d9efe4;--good:#17803d;--good-soft:#dcf3e3;--warn:#a85a05;--warn-soft:#fbead2;--bad:#b3261e;--bad-soft:#fbe0dd;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.printing .ptarget .scroll{overflow:visible!important}body.printing .ptarget table{width:100%!important;min-width:0!important;font-size:11px}body.printing .ptarget tr,body.printing .ptarget h4,body.printing .ptarget h3{break-inside:avoid}body.printing .ptarget h3,body.printing .ptarget h4{break-after:avoid}body.printing .ptarget thead{display:table-header-group}}
 .chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:.9rem}.chk input{width:auto}
 </style>
 
@@ -2997,12 +2997,15 @@ async function makePDF(kind){
   try{
     const blocks=[head];Array.from(c.children).forEach(ch=>{if(ch.dataset&&ch.dataset.day!==undefined)blocks.push(...Array.from(ch.children));else blocks.push(ch)});
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),PW=210,PH=297,M=8,W=PW-2*M;let y=M;
-    for(const b of blocks){if(!b.offsetHeight)continue;
-      const cv=await html2canvas(b,{scale:2,backgroundColor:'#ffffff',useCORS:true}),h=cv.height*W/cv.width;
-      if(h<=PH-2*M){if(y+h>PH-M){doc.addPage();y=M}doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M,y,W,h);y+=h+1.5}
-      else{const sl=Math.floor((PH-2*M)*cv.width/W);let off=0;
-        while(off<cv.height){const sh=Math.min(sl,cv.height-off),c2=document.createElement('canvas');c2.width=cv.width;c2.height=sh;c2.getContext('2d').drawImage(cv,0,off,cv.width,sh,0,0,cv.width,sh);
-          if(y>M){doc.addPage();y=M}doc.addImage(c2.toDataURL('image/jpeg',0.92),'JPEG',M,y,W,sh*W/cv.width);y=PH;off+=sh}}}
+    const BW=Math.round(c.getBoundingClientRect().width);
+     for(const b of blocks){if(!b.offsetHeight)continue;if(b!==head){b.style.display='block';b.style.boxSizing='border-box';b.style.width=BW+'px';b.style.alignSelf='stretch'}
+      const cv=await html2canvas(b,{scale:2,backgroundColor:'#ffffff',useCORS:true,width:BW,windowWidth:900}),h=cv.height*W/cv.width;
+      const small=b.offsetHeight<48;
+      if(h<=PH-2*M){if(y+h+(small?28:0)>PH-M){doc.addPage();y=M}doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M,y,W,h);y+=h+1.5}
+      else{let off=0;
+        while(off<cv.height){let avail=PH-M-y;if(avail<30){doc.addPage();y=M;avail=PH-2*M}
+          const sh=Math.min(Math.floor(avail*cv.width/W),cv.height-off),c2=document.createElement('canvas');c2.width=cv.width;c2.height=sh;c2.getContext('2d').drawImage(cv,0,off,cv.width,sh,0,0,cv.width,sh);
+          doc.addImage(c2.toDataURL('image/jpeg',0.92),'JPEG',M,y,W,sh*W/cv.width);y+=sh*W/cv.width+1.5;off+=sh;if(off<cv.height){doc.addPage();y=M}}}}
     const blob=doc.output('blob');if(PDF&&PDF.url)URL.revokeObjectURL(PDF.url);
     PDF={kind,blob,url:URL.createObjectURL(blob),name:`cc-sop-${kind==='cf'?'coffee':'report'}-${F}_${T}.pdf`};
     toast('PDF جاهز');
