@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function hasProfile(uid) { return exists(/databases/$(database)/documents/users/$(uid)); }
+    function profile(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    function isStaff() { return signedIn() && hasProfile(request.auth.uid) && profile(request.auth.uid).role in ['m', 'sm', 'se']; }
+    function isManager() { return signedIn() && hasProfile(request.auth.uid) && profile(request.auth.uid).role == 'm'; }
+    function validUser() {
+      return request.resource.data.keys().hasOnly(['name', 'email', 'role'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 100
+        && request.resource.data.email is string && request.resource.data.email.size() < 200
+        && request.resource.data.role in ['m', 'sm', 'se'];
+    }
+
+    // One-time marker: created together with the first manager profile.
+    match /setup/manager {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'm';
+      allow update, delete: if false;
+    }
+
+    // role: m = manager, sm = morning supervisor, se = evening supervisor
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isManager());
+      allow create: if signedIn() && validUser() && (
+        isManager() ||
+        (request.auth.uid == uid && request.resource.data.role == 'm'
+          && getAfter(/databases/$(database)/documents/setup/manager).data.uid == uid)
+      );
+      allow update: if isManager() && validUser();
+      allow delete: if isManager();
+    }
+
+    // App data (chunked JSON), staff only.
+    match /cc-sop/{doc} {
+      allow read: if isStaff();
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasOnly(['k', 'i', 'n', 'j'])
+        && request.resource.data.k is string && request.resource.data.k.size() < 40
+        && request.resource.data.i is int && request.resource.data.n is int
+        && request.resource.data.j is string && request.resource.data.j.size() <= 300000;
+      allow delete: if isStaff();
+    }
+
+    // Coffee QR scans: anyone with the QR may add ONE record (no login). Staff read; only the manager changes/deletes.
+    match /coffee_scans/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['who', 't', 'at'])
+        && request.resource.data.who in ['chef', 'mgmt']
+        && request.resource.data.t == 'e0a54d1fddf46ee8857b'
+        && request.resource.data.at == request.time;
+      allow read: if isStaff();
+      allow update, delete: if isManager();
+    }
+  }
+}
