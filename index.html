@@ -2479,7 +2479,7 @@ SEC.forEach(s=>s.tasks.forEach(t=>{
     shift:time<'16:00'?'m':'e',status:flag==='late'?'late':'pending',note:''});
 }));
 const S={role:null,tab:'',sec:null,task:null,draft:{},log:[],notes:[],present:{},attendance:{},limits:LIMITS.map(l=>({...l})),
-  accountForm:false,exported:false,rpSec:'all',rpF:isoD(today),rpT:isoD(today),attTime:null,cfF:isoD(today),cfT:isoD(today),coffee:[],mine:[],mineId:0,mineForm:false,mineDel:null,empDel:null,lang:'ar',accounts:[{name:'المدير',code:'0000',role:'m'},{name:'المشرف الصباحي',code:'1111',role:'sm'},{name:'المشرف المسائي',code:'2222',role:'se'}],audit:[],hist:{},missed:[],leaves:[],train:[],trainLog:[],trId:0,trForm:null,run:null,tfd:null,shifts:{},catalog:{},stock:{},catEdit:null,noteEdit:null,vsh:'m',rpMode:'main',stT:'all',day:isoD(today),mt:null,fixing:null,attFix:null,delAsk:null};
+  accountForm:false,exported:false,rpSec:'all',rpF:isoD(today),rpT:isoD(today),attTime:null,cfF:isoD(today),cfT:isoD(today),coffee:[],mine:[],mineId:0,mineForm:false,mineDel:null,empDel:null,lang:'ar',accounts:[{name:'المدير',code:'0000',role:'m'},{name:'المشرف الصباحي',code:'1111',role:'sm'},{name:'المشرف المسائي',code:'2222',role:'se'}],audit:[],hist:{},missed:[],leaves:[],train:[],trainLog:[],trId:0,trForm:null,run:null,tfd:null,shifts:{},catalog:{},stock:{},expLog:[],catEdit:null,noteEdit:null,vsh:'m',rpMode:'main',stT:'all',day:isoD(today),mt:null,fixing:null,attFix:null,delAsk:null};
 Object.defineProperty(EMPS,'all',{get(){return Object.values(EMPS).flat()}});
 function task(i){return TASKS.find(t=>t.id===i)}
 function secName(i){return SEC.find(s=>s.id===i).name}
@@ -2641,8 +2641,9 @@ function stockData(sec,F,T,ty){const rows=[],inR=d=>{const k=isoD(d);return k>=F
   S.log.forEach(l=>{if(l.void||l.res!=='yes'||!Array.isArray(l.vals)||!inR(l.at))return;const t=task(l.tid);if(!t||t.kind!=='items'||!t.items||!okSec(t.sec))return;
     l.vals.forEach(r=>{(t.items.qty||[]).forEach((q,j)=>{const v=Number(r.v&&r.v[j]);if(r.v===undefined||r.v[j]===''||r.v[j]===undefined||isNaN(v))return;
       rows.push({at:l.at,sec:t.sec,task:t.title,item:r.n,cat:stCat(t,q),q:v,dt:r.dt||'',ex:r.ex||'',who:l.emp,sup:l.sup||'',note:(r.prev!==undefined?`أمس: ${r.prev}${r.dl?`، التغيير: ${r.dl>0?'+':''}${r.dl}`:''}`:'')+(q&&(t.items.qty||[]).length>1?(r.prev!==undefined?' · ':'')+q:'')})})})});
-  Object.keys(S.stock||{}).forEach(sc=>{if(!okSec(sc)||!SEC.find(x=>x.id===sc))return;const L=S.stock[sc];Object.keys(L).forEach(n=>{const e=L[n];if(e.qty>0&&e.exp&&e.exp<=T)rows.push({at:new Date(e.exp+'T12:00:00Z'),sec:sc,task:'المخزون الحالي',item:n,cat:'exp',q:e.qty,dt:e.entered||'',ex:e.exp,who:'',sup:'',note:'ما زال في المخزون'})})});
-  (S.audit||[]).forEach(a=>{if(!/^إتلاف صنف منتهي: /.test(a.what||'')||!inR(a.at))return;rows.push({at:a.at,sec:'',task:'إتلاف',item:a.what.replace('إتلاف صنف منتهي: ',''),cat:'exp',q:'',dt:'',ex:'',who:'',sup:a.sup||'',note:'تم التخلص منه'})});
+  const seen={};(S.expLog||[]).forEach(e=>{seen[e.k]=1;if(!okSec(e.sec)||e.exp<F||e.exp>T)return;rows.push({at:new Date(e.exp+'T00:00:00'),nt:1,sec:e.sec,task:'انتهاء الصلاحية',item:e.n,cat:'exp',q:Number(e.qty)||0,dt:e.entered||'',ex:e.exp,who:e.by||'',sup:'',note:e.by?'تم التخلص منه':'ما زال في المخزون'})});
+  Object.keys(S.stock||{}).forEach(sc=>{if(!okSec(sc)||!SEC.find(x=>x.id===sc))return;const L=S.stock[sc];Object.keys(L).forEach(n=>{const e=L[n];if(e.qty>0&&e.exp&&e.exp<=T&&!seen[sc+'|'+n+'|'+e.exp])rows.push({at:new Date(e.exp+'T00:00:00'),nt:1,sec:sc,task:'المخزون الحالي',item:n,cat:'exp',q:e.qty,dt:e.entered||'',ex:e.exp,who:'',sup:'',note:'ما زال في المخزون'})})});
+  (S.audit||[]).forEach(a=>{if(!/^إتلاف صنف منتهي: /.test(a.what||'')||!inR(a.at))return;const nm=a.what.replace('إتلاف صنف منتهي: ','');if((S.expLog||[]).some(x=>x.n===nm))return;rows.push({at:a.at,sec:'',task:'إتلاف',item:nm,cat:'exp',q:'',dt:'',ex:'',who:'',sup:a.sup||'',note:'تم التخلص منه'})});
   const out=rows.filter(r=>ty==='all'||r.cat===ty).sort((a,b)=>a.at-b.at),tot={};
   out.forEach(r=>{if(typeof r.q!=='number'||!r.sec)return;const o=tot[r.sec]=tot[r.sec]||{recv:0,disp:0,rem:0,exp:0};o[r.cat]+=r.q});
   return {rows:out,tot}}
@@ -2650,7 +2651,7 @@ function stockReport(sec,F,T,ty){const d=stockData(sec,F,T,ty),secs=SEC.filter(s
   const secN=x=>x?secName(x):'—';
   const tt=`<h3>مجموع الكميات المسجّلة لكل قسم</h3><div class="scroll"><table style="min-width:320px"><tr><th>القسم</th>${cols.map(c=>`<th>${STC[c][0]}</th>`).join('')}</tr>${secs.map(s=>{const o=d.tot[s.id]||{recv:0,disp:0,rem:0,exp:0};return `<tr><td>${s.name}</td>${cols.map(c=>`<td>${o[c]}</td>`).join('')}</tr>`}).join('')}</table></div>`;
   const groups=secs.map(s=>({s,L:d.rows.filter(r=>r.sec===s.id)})).concat([{s:{name:'إتلاف الأصناف المنتهية'},L:d.rows.filter(r=>!r.sec)}]).filter(g=>g.L.length);
-  const body=groups.map(g=>`<h4 style="margin:14px 0 6px">${g.s.name}</h4><div class="scroll"><table style="min-width:560px"><tr><th>التاريخ والوقت</th><th>المهمة</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>الإدخال</th><th>الصلاحية</th><th>المنفّذ</th></tr>${g.L.map(r=>`<tr><td>${dstr(r.at)} ${r.sec?tstr(r.at):''}</td><td>${esc(r.task)}</td><td>${esc(r.item||'')}</td><td><span class="chip c-${STC[r.cat][1]}">${STC[r.cat][0]}</span>${r.note?`<div class="hint">${esc(r.note)}</div>`:''}</td><td>${r.q}</td><td>${r.dt?fmtD(r.dt):''}</td><td>${r.ex?fmtD(r.ex):''}</td><td>${esc(r.who||'')}${r.sup?`<div class="hint">${esc(r.sup)}</div>`:''}</td></tr>`).join('')}</table></div>`).join('')||'<div class="hint">لا بيانات في هذه الفترة</div>';
+  const body=groups.map(g=>`<h4 style="margin:14px 0 6px">${g.s.name}</h4><div class="scroll"><table style="min-width:560px"><tr><th>التاريخ والوقت</th><th>المهمة</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>الإدخال</th><th>الصلاحية</th><th>المنفّذ</th></tr>${g.L.map(r=>`<tr><td>${r.nt?fmtD(r.ex):dstr(r.at)+' '+(r.sec?tstr(r.at):'')}</td><td>${esc(r.task)}</td><td>${esc(r.item||'')}</td><td><span class="chip c-${STC[r.cat][1]}">${STC[r.cat][0]}</span>${r.note?`<div class="hint">${esc(r.note)}</div>`:''}</td><td>${r.q}</td><td>${r.dt?fmtD(r.dt):''}</td><td>${r.ex?fmtD(r.ex):''}</td><td>${esc(r.who||'')}${r.sup?`<div class="hint">${esc(r.sup)}</div>`:''}</td></tr>`).join('')}</table></div>`).join('')||'<div class="hint">لا بيانات في هذه الفترة</div>';
   return `<div id="stbox"><h3 style="margin-top:0">${ty==='all'?'تقرير المخزون الشامل':'تقرير: '+STC[ty][0]}</h3><div class="hint">${F} → ${T}</div>${tt}${body}</div>
   <div class="chips noprint" style="margin-top:10px"><button class="btn primary" data-act="pdf-make" data-v="st">تجهيز PDF</button><button class="btn" data-act="print" data-v="stbox">طباعة</button></div>${pdfBtns('st')}`}
 function mReports(){
@@ -2898,7 +2899,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='cf-in'&&e.key==='Enter
 
 /* ---------- persistence, rollover, late check ---------- */
 const LSK='fs_manage_v1',DRE=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
-const PKEYS=['log','notes','present','attendance','hist','missed','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId','lang','day','shifts','catalog','stock'];
+const PKEYS=['log','notes','present','attendance','hist','missed','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId','lang','day','shifts','catalog','stock','expLog'];
 function ser(){const o={v:1,TASKS,id,nid,EMPS:Object.fromEntries(Object.entries(EMPS)),S:{}};PKEYS.forEach(k=>o.S[k]=S[k]);return JSON.stringify(o)}
 function loadData(raw){const d=JSON.parse(raw,(k,v)=>typeof v==='string'&&DRE.test(v)?new Date(v):v);
   TASKS.splice(0,TASKS.length,...d.TASKS);id=d.id;nid=d.nid;Object.keys(EMPS).forEach(k=>delete EMPS[k]);Object.assign(EMPS,d.EMPS);PKEYS.forEach(k=>{if(d.S[k]!==undefined)S[k]=d.S[k]})}
@@ -2935,7 +2936,8 @@ function applyStock(t,vals,now){const m=t.items&&t.items.mode;if(!m||!Array.isAr
    if(m==='recv'){if(cur){cur.qty+=q;cur.exp=cur.exp||r.ex||effExp(t.sec,k,cur.entered)}else if(q>0){const en=r.dt||td;L[k]={qty:q,entered:en,exp:r.ex||effExp(t.sec,k,en)}}}
    else{if(q<=0)delete L[k];else{const en=cur?cur.entered:(r.dt||td);L[k]={qty:q,entered:en,exp:cur&&cur.exp?cur.exp:(r.ex||effExp(t.sec,k,en))}}}})}
 function expiredList(sec){const td=isoD(new Date()),o=[];Object.keys(S.stock||{}).forEach(s=>{if(sec&&s!==sec)return;const L=S.stock[s];Object.keys(L).forEach(n=>{const e=L[n];if(e.qty>0&&e.exp&&e.exp<=td)o.push({sec:s,n,qty:e.qty,exp:e.exp,today:e.exp===td})})});return o}
-function checkExpiry(){let ch=false;const td=isoD(new Date());Object.keys(S.stock||{}).forEach(s=>{const L=S.stock[s];if(!SEC.find(x=>x.id===s))return;Object.keys(L).forEach(n=>{const e=L[n];if(e.qty>0&&e.exp&&e.exp<=td&&e.al!==td){e.al=td;ch=true;note('exp',`${e.exp<td?'انتهت صلاحية':'تنتهي اليوم صلاحية'}: ${n} (${secName(s)}) — الكمية ${e.qty}، الصلاحية ${fmtD(e.exp)}.`)}})});return ch}
+function expRec(s,n,e){S.expLog=S.expLog||[];const k=s+'|'+n+'|'+e.exp,f=S.expLog.find(x=>x.k===k);if(f)return f;const r={k,sec:s,n,qty:e.qty,exp:e.exp,entered:e.entered||'',at:new Date()};S.expLog.push(r);return r}
+function checkExpiry(){let ch=false;const td=isoD(new Date());Object.keys(S.stock||{}).forEach(s=>{const L=S.stock[s];if(!SEC.find(x=>x.id===s))return;Object.keys(L).forEach(n=>{const e=L[n];if(e.qty>0&&e.exp&&e.exp<=td&&e.al!==td){e.al=td;ch=true;expRec(s,n,e);note('exp',`${e.exp<td?'انتهت صلاحية':'تنتهي اليوم صلاحية'}: ${n} (${secName(s)}) — الكمية ${e.qty}، الصلاحية ${fmtD(e.exp)}.`)}})});return ch}
 function expBanner(sec){const L=expiredList(sec);if(!L.length)return '';
   return `<div class="panel" style="border-color:var(--bad);background:var(--bad-soft);margin-bottom:12px"><b style="color:var(--bad)">⚠ انتهت صلاحية أصناف</b>${L.map(x=>`<div class="sec-head" style="margin-top:8px"><span><b>${esc(x.n)}</b> · ${secName(x.sec)}<br><span class="hint">الكمية ${x.qty} · ${x.today?'تنتهي اليوم':'انتهت'} ${fmtD(x.exp)}</span></span><button class="btn sm" data-act="exp-rm" data-v="${esc(x.sec)}|${esc(x.n)}">تم التخلص منها</button></div>`).join('')}</div>`}
 function refreshRow(i){const t=task(S.task);if(!t||!t.items)return;const r=(S.draft.rows||[])[i];if(!r)return;
@@ -3006,7 +3008,7 @@ function mTrain(){
 /* ---------- Firebase sync (optional: active when apiKey + projectId are filled) ---------- */
 const FB={apiKey:'AIzaSyBg3oK7T3-jC8ZBkfUY-vgIzLLmg0I5UBU',projectId:'sa-co-3b547',storageBucket:'sa-co-3b547.firebasestorage.app',messagingSenderId:'268531875837',appId:'1:268531875837:web:c0a635b5a95f847ef92394'};
 const SCANT='e0a54d1fddf46ee8857b';
-const FBCOL='cc-sop',FBKEYS=['TASKS','ids','EMPS','log','notes','present','attendance','hist','missed','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId','shifts','catalog','stock'];
+const FBCOL='cc-sop',FBKEYS=['TASKS','ids','EMPS','log','notes','present','attendance','hist','missed','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId','shifts','catalog','stock','expLog'];
 let fbSet=null,fbDel=null,fbReady=false,fbTimer=null;const fbSent={};
 function fbSetStatus(t){const e=document.getElementById('fbst');if(e)e.textContent=t;fbSetStatus.t=t}
 function fbGet(k){return k==='TASKS'?TASKS:k==='ids'?{id,nid}:k==='EMPS'?Object.fromEntries(Object.entries(EMPS)):S[k]}
@@ -3238,7 +3240,7 @@ document.addEventListener('click',e=>{
   else if(a==='nt-cancel'){S.noteEdit=null;render()}
   else if(a==='nt-save'){const n=S.notes.find(x=>String(x.id)===v),tx=$('#nt-ed').value.trim();if(!tx){toast('اكتب الملاحظة');return}n.text=tx;n.edited=true;S.noteEdit=null;render();toast('تم حفظ التعديل')}
   else if(a==='nt-del'){if(S.delAsk!=='n'+v){S.delAsk='n'+v;render();return}S.notes=S.notes.filter(x=>String(x.id)!==v);S.delAsk=null;render()}
-  else if(a==='exp-rm'){const [sec,...r]=v.split('|'),n=r.join('|');delete ledger(sec)[n];S.audit.push({what:'إتلاف صنف منتهي: '+n,old:'منتهي الصلاحية',nw:'تم التخلص منه',why:'انتهت الصلاحية',sup:supName(),at:new Date()});render();toast('تم التخلص من الصنف')}
+  else if(a==='exp-rm'){const [sec,...r]=v.split('|'),n=r.join('|');{const e=ledger(sec)[n];if(e&&e.exp){const r=expRec(sec,n,e);r.by=supName();r.dat=new Date()}}delete ledger(sec)[n];S.audit.push({what:'إتلاف صنف منتهي: '+n,old:'منتهي الصلاحية',nw:'تم التخلص منه',why:'انتهت الصلاحية',sup:supName(),at:new Date()});render();toast('تم التخلص من الصنف')}
   else if(a==='ct-save'){const sec=$('#ct-s').value,n=($('#ct-n').value||'').trim(),ex=$('#ct-e').value,dy=parseInt($('#ct-d').value,10)||0;
     if(!n){toast('اكتب اسم المادة');return}if(!ex&&!dy){toast('حدد تاريخ صلاحية أو عدد أيام');return}
     const L=(S.catalog[sec]=S.catalog[sec]||[]),i=L.findIndex(c=>ckey(c.n)===ckey(n)),rec={n,exp:ex||'',days:ex?0:dy};if(i>=0)L[i]=rec;else L.push(rec);
