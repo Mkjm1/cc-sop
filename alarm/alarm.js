@@ -12,11 +12,11 @@ async function load(k){const q=await db.collection('cc-sop').where('k','==',k).g
   const ref=db.collection('cc-sop-alerts').doc('sent'),snap=await ref.get(),sent=new Set(snap.exists?snap.data().ids:[]);
   const now=Date.now(),today=dayOf(now),tomorrow=dayOf(now+864e5);let n=0;
   // 1) المهام الخاصة
-  const mine=await load('mine')||[];
-  for(const x of mine.filter(x=>!x.done&&x.date&&due(x)<=now&&now-due(x)<6*36e5)){const key=`m|${x.id}|${x.date}|${x.time}`;if(sent.has(key))continue;
+  const mine=await load('mine')||[];console.log('now(Abuja)',new Date(now+ZOFF).toISOString(),'| mine tasks:',mine.length,'| pending:',mine.filter(x=>!x.done).map(x=>x.date+' '+x.time).join(', '));
+  for(const x of mine.filter(x=>!x.done&&x.tg!==false&&x.date&&due(x)<=now&&now-due(x)<6*36e5)){const key=`m|${x.id}|${x.date}|${x.time}`;if(sent.has(key))continue;
     await tg(`⏰ ${x.title}\n${x.date} ${x.time}${x.notes?'\n'+x.notes:''}`);sent.add(key);n++}
   // 2) الصلاحية
-  const stock=await load('stock')||{};
+  const stock=await load('stock')||{};console.log('stock:',Object.keys(stock).map(k=>k+'='+Object.keys(stock[k]||{}).map(n=>n+'@'+(stock[k][n].exp||'-')+'x'+stock[k][n].qty).join(',')).join(' | '));
   for(const sec of Object.keys(stock))for(const name of Object.keys(stock[sec]||{})){const e=stock[sec][name];if(!(e.qty>0)||!e.exp)continue;
     const stage=e.exp<=today?'due':e.exp===tomorrow?'pre':null;if(!stage)continue;
     const key=`e|${sec}|${name}|${e.exp}|${stage}`;if(sent.has(key))continue;

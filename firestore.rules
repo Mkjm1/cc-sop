@@ -47,14 +47,46 @@ service cloud.firestore {
       allow delete: if isStaff();
     }
 
-    // Coffee QR scans: anyone with the QR may add ONE record (no login). Staff read; only the manager changes/deletes.
+    // Coffee scans: written only by signed-in staff after a valid one-time code is redeemed. Staff read; only the manager changes/deletes.
     match /coffee_scans/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['who', 't', 'at'])
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['who', 'by', 'at'])
         && request.resource.data.who in ['chef', 'mgmt']
-        && request.resource.data.t == 'e0a54d1fddf46ee8857b'
+        && request.resource.data.by is string && request.resource.data.by.size() < 100
         && request.resource.data.at == request.time;
       allow read: if isStaff();
       allow update, delete: if isManager();
+    }
+
+    // Secret personal links (one per person: chef / management). Only the manager manages them.
+    match /coffee_keys/{key} {
+      allow read, delete: if isManager();
+      allow create: if isManager()
+        && key.matches('[0-9a-f]{24}')
+        && request.resource.data.keys().hasOnly(['who', 'at'])
+        && request.resource.data.who in ['chef', 'mgmt']
+        && request.resource.data.at == request.time;
+      allow update: if false;
+    }
+
+    // One-time coffee codes (6 digits, valid 2 minutes). Anyone holding a valid secret link may create one;
+    // only staff can read and redeem (mark used) a code.
+    match /coffee_codes/{code} {
+      allow create: if code.matches('[0-9]{6}')
+        && request.resource.data.keys().hasOnly(['who', 'key', 'at', 'used'])
+        && request.resource.data.who in ['chef', 'mgmt']
+        && request.resource.data.key is string
+        && request.resource.data.used == false
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/coffee_keys/$(request.resource.data.key))
+        && get(/databases/$(database)/documents/coffee_keys/$(request.resource.data.key)).data.who == request.resource.data.who;
+      allow read: if isStaff();
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+        && request.resource.data.used == true
+        && resource.data.used == false
+        && request.time < resource.data.at + duration.value(2, 'm');
+      allow delete: if isStaff();
     }
   }
 }
