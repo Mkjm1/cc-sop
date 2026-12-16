@@ -3434,6 +3434,9 @@ document.addEventListener('change',e=>{
 });
 function pickBtn(b){const par=b.parentNode;par.querySelectorAll('.btn.on-yes').forEach(x=>x.classList.remove('on-yes'));b.classList.add('on-yes');
   const err=par.parentNode.querySelector('.err');if(err)err.remove()}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const el=e.target;if(!el||el.tagName!=='INPUT'||!/^(l|fl|fr|fs)-/.test(el.id||''))return;
+  const box=el.closest('.panel')||el.closest('main');if(!box)return;const ins=[...box.querySelectorAll('input')].filter(x=>x.type!=='hidden'&&x.offsetParent!==null),i=ins.indexOf(el),nx=ins.slice(i+1).find(x=>!x.value);
+  e.preventDefault();if(nx){nx.focus();return}const bt=box.querySelector('button.primary');if(bt)bt.click()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
