@@ -1,3 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>cc-sop</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,7 +177,29 @@ html[data-ui=desk] .tabs{border:0;border-radius:20px;box-shadow:var(--shadow);ba
 html[data-ui=desk] .tab{border-radius:12px;font-weight:500}
 html[data-ui=desk] h2{font-size:2rem}
 .hero-title{font-size:2.4rem;font-weight:700}
-@media(max-width:520px){.uit{display:none}.bar{gap:6px}.bar .btn.sm{padding:6px 11px}.bar .who .hint{display:none}.bar .who span{font-size:.76rem}}
+@media(max-width:520px){.bar{gap:6px}.bar .btn.sm{padding:7px 12px}.bar .who .hint{display:none}.bar .who span{font-size:.76rem}}
+/* ===== phone mode: full-screen, big touch targets, clear bottom menu (iPhone 14 Pro Max / Tecno 20+ : 360-440px wide) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html[data-ui=phone] body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));font-size:16px}
+html[data-ui=phone] .app{max-width:none;width:100%;min-height:100vh;min-height:100dvh}
+html[data-ui=phone] .tabs>div{max-width:none;gap:2px}
+@media(min-width:700px){html[data-ui=phone] .app{max-width:520px}html[data-ui=phone] .tabs>div{max-width:520px}}
+html[data-ui=phone] main{padding-block:14px calc(96px + env(safe-area-inset-bottom,0px));gap:14px}
+html[data-ui=phone] h2{font-size:1.55rem}
+html[data-ui=phone] .panel{padding:16px;border-radius:18px}
+html[data-ui=phone] .row{padding:14px;min-height:56px}
+html[data-ui=phone] .btn{min-height:44px;padding:10px 18px;font-size:.95rem}
+html[data-ui=phone] .btn.sm{min-height:38px;padding:8px 14px;font-size:.88rem}
+html[data-ui=phone] input,html[data-ui=phone] select,html[data-ui=phone] textarea{min-height:48px;font-size:16px;width:100%}
+html[data-ui=phone] input[type=checkbox],html[data-ui=phone] input[type=radio]{width:22px;height:22px;min-height:0}
+html[data-ui=phone] .tabs{padding-top:6px}
+html[data-ui=phone] .tabs>div{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+html[data-ui=phone] .tabs>div::-webkit-scrollbar{display:none}
+html[data-ui=phone] .tab{flex:1 0 auto;min-width:76px;min-height:46px;padding:10px 12px;font-size:.82rem;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:4px}
+html[data-ui=phone] .stat{padding:14px 10px}
+html[data-ui=phone] .scroll{-webkit-overflow-scrolling:touch}
+html[data-ui=phone] .toast{max-width:calc(100vw - 24px)}
+@media(max-width:380px){html[data-ui=phone] body{font-size:15.5px}html[data-ui=phone] .tab{min-width:68px;padding:10px 8px;font-size:.78rem}html[data-ui=phone] h2{font-size:1.4rem}.hero-title{font-size:2rem}}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
@@ -2602,7 +2631,7 @@ const UIK='cc_ui';
 function uiSaved(){try{const v=localStorage.getItem(UIK);return v==='phone'||v==='desk'?v:null}catch(e){return null}}
 function uiMode(){return uiSaved()||(window.innerWidth>=900?'desk':'phone')}
 function applyUI(){document.documentElement.dataset.ui=uiMode()}
-function uiBtn(){return `<button class="btn sm noprint" data-act="ui" title="تبديل العرض" aria-label="تبديل العرض بين الهاتف والحاسوب">${uiMode()==='desk'?'<span aria-hidden="true">📱</span><span class="uit"> هاتف</span>':'<span aria-hidden="true">🖥</span><span class="uit"> حاسوب</span>'}</button>`}
+function uiBtn(){return `<button class="btn sm noprint" data-act="ui" aria-label="تبديل العرض بين الهاتف والحاسوب">${uiMode()==='desk'?'هاتف':'حاسوب'}</button>`}
 window.addEventListener('resize',()=>{if(!uiSaved()){const o=document.documentElement.dataset.ui;applyUI();if(o!==document.documentElement.dataset.ui)render()}});
 function shell(body,tabs){
   const mgr=S.role==='m';
@@ -3467,6 +3496,7 @@ function render(){applyUI();
   }
   if(S.task&&$('#emp'))bindCombo();
   fbSetStatus(fbSetStatus.t||'محلي');persist();
+  try{const tb=document.querySelector('.tab[aria-current=page]');if(tb&&tb.scrollIntoView)tb.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
 }
 function bindCombo(){
   const inp=$('#emp'),ul=$('#sug'),t=task(S.task);
