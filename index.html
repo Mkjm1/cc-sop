@@ -200,6 +200,13 @@ html[data-ui=phone] .stat{padding:14px 10px}
 html[data-ui=phone] .scroll{-webkit-overflow-scrolling:touch}
 html[data-ui=phone] .toast{max-width:calc(100vw - 24px)}
 @media(max-width:380px){html[data-ui=phone] body{font-size:15.5px}html[data-ui=phone] .tab{min-width:68px;padding:10px 8px;font-size:.78rem}html[data-ui=phone] h2{font-size:1.4rem}.hero-title{font-size:2rem}}
+/* ===== desktop: single column; tidy checkboxes ===== */
+input[type=checkbox],input[type=radio]{width:20px!important;height:20px;min-height:0!important;padding:0!important;margin:0;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+.selall,.selone{display:inline-flex;align-items:center;gap:10px;margin:0;color:var(--fg);font-size:.95rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.selall{background:var(--accent-soft);padding:8px 16px;border-radius:980px}
+.chips:has(>.selall){display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+html[data-ui=desk] .list,html[data-ui=desk] .panel .list{display:flex;flex-direction:column;gap:10px}
+html[data-ui=desk] main{max-width:900px;width:100%}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
@@ -2705,10 +2712,10 @@ function mNotes0(){
   const k={train:['تدريب مجدول','good'],done:['منجزة','good'],nc:['غير مطابقة','bad'],late:['تأخر','warn'],acct:['حساب','mute'],leave:['إجازة','mute'],rep:['تقرير','mute'],fix:['تصحيح','warn'],memo:['ملاحظة','good'],exp:['صلاحية','bad']};
   return `<h2>الإشعارات</h2>
   <div class="panel"><div class="field"><label for="nt-new">ملاحظة جديدة</label><textarea id="nt-new" rows="2"></textarea></div><button class="btn primary sm" data-act="nt-add">إضافة ملاحظة</button></div>
-  ${S.notes.length?`<div class="panel noprint"><div class="chips"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-act="nt-all" ${S.notes.every(n=>S.ntSel[n.id])?'checked':''}> تحديد الكل</label><span class="hint">${S.notes.filter(n=>S.ntSel[n.id]).length} محدد</span>
+  ${S.notes.length?`<div class="panel noprint"><div class="chips"><label class="selall"><input type="checkbox" data-act="nt-all" ${S.notes.every(n=>S.ntSel[n.id])?'checked':''}> تحديد الكل</label><span class="hint">${S.notes.filter(n=>S.ntSel[n.id]).length} محدد</span>
    <button class="btn sm ${S.delAsk==='ntsel'?'bad':''}" data-act="nt-delsel">${S.delAsk==='ntsel'?'تأكيد مسح المحدد':'مسح المحدد'}</button><button class="btn sm ${S.delAsk==='ntall'?'bad':''}" data-act="nt-delall">${S.delAsk==='ntall'?'تأكيد مسح الكل':'مسح جميع الإشعارات'}</button></div></div>`:''}
   <div class="list">${S.notes.map(n=>`<div class="panel">
-   <div class="sec-head"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-act="nt-sel" data-v="${n.id}" aria-label="تحديد" ${S.ntSel[n.id]?'checked':''}><span class="chip c-${k[n.kind][1]}">${k[n.kind][0]}</span></span><span class="hint" dir="ltr">${dstr(n.at)} ${tstr(n.at)}</span></div>
+   <div class="sec-head"><span class="selone"><input type="checkbox" data-act="nt-sel" data-v="${n.id}" aria-label="تحديد" ${S.ntSel[n.id]?'checked':''}><span class="chip c-${k[n.kind][1]}">${k[n.kind][0]}</span></span><span class="hint" dir="ltr">${dstr(n.at)} ${tstr(n.at)}</span></div>
    ${n.kind==='memo'?(S.noteEdit===n.id?`<div class="field"><textarea id="nt-ed" rows="3">${esc(n.text)}</textarea></div><div class="chips"><button class="btn primary sm" data-act="nt-save" data-v="${n.id}">حفظ</button><button class="btn sm" data-act="nt-cancel">إلغاء</button></div>`:`<p style="margin:8px 0;white-space:pre-wrap">${esc(n.text)}${n.edited?' <span class="chip c-warn">معدّلة</span>':''}</p><div class="chips"><button class="btn sm" data-act="nt-edit" data-v="${n.id}">تعديل</button><button class="btn sm ${S.delAsk==='n'+n.id?'bad':''}" data-act="nt-del" data-v="${n.id}">${S.delAsk==='n'+n.id?'تأكيد الحذف':'حذف'}</button></div>`):`<p style="margin:8px 0">${esc(n.text)}</p>
    ${n.done?`<span class="hint">${esc(n.result||'تمت المعالجة')}${n.mnote?' · ملاحظة: <span data-notr>'+esc(n.mnote)+'</span>':''}</span>`:
     n.kind==='acct'||n.kind==='leave'?`<div class="chips">${n.kind==='acct'?`<select id="sh-${n.id}" style="width:auto" aria-label="الوردية"><option value="sm">وردية صباحية</option><option value="se">وردية مسائية</option></select>`:''}<button class="btn primary sm" data-act="approve" data-v="${n.id}">موافقة</button><button class="btn sm" data-act="reject" data-v="${n.id}">رفض</button></div>`:
