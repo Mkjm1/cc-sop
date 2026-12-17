@@ -13,10 +13,12 @@ async function load(k){const q=await db.collection('cc-sop').where('k','==',k).g
   const now=Date.now(),today=dayOf(now),tomorrow=dayOf(now+864e5);let n=0;
   // 1) المهام الخاصة
   const mine=await load('mine')||[];console.log('now(Abuja)',new Date(now+ZOFF).toISOString(),'| mine tasks:',mine.length,'| pending:',mine.filter(x=>!x.done).map(x=>x.date+' '+x.time).join(', '));
-  for(const x of mine.filter(x=>!x.done&&x.tg!==false&&x.date&&x.pre>0&&due(x)-x.pre*6e4<=now&&now<due(x))){const key=`mp|${x.id}|${x.date}|${x.time}|${x.pre}`;if(sent.has(key))continue;
-    await tg(`🔔 تذكير: بعد ${Math.round((due(x)-now)/6e4)} دقيقة\n${x.title}\n${x.date} ${x.time}${x.notes?'\n'+x.notes:''}`);sent.add(key);n++}
-  for(const x of mine.filter(x=>!x.done&&x.tg!==false&&x.date&&due(x)<=now&&now-due(x)<24*36e5)){const key=`m|${x.id}|${x.date}|${x.time}`;if(sent.has(key))continue;const late=Math.round((now-due(x))/6e4);
-    await tg(`⏰ ${x.title}\n${x.date} ${x.time}${late>15?' (وصل متأخرًا '+late+' دقيقة)':''}${x.notes?'\n'+x.notes:''}`);sent.add(key);n++}
+  // مثل الصلاحية: التنبيه على التاريخ فقط (يصل مرة واحدة في يوم المهمة ولو تأخر التشغيل ساعات)
+  const back=dayOf(now-2*864e5);
+  for(const x of mine.filter(x=>!x.done&&x.tg!==false&&x.date)){
+    const stage=x.date<=today&&x.date>=back?'due':(x.date===tomorrow&&x.pre>=1440?'pre':null);if(!stage)continue;
+    const key=stage==='due'?`m|${x.id}|${x.date}|${x.time}`:`mp|${x.id}|${x.date}|day`;if(sent.has(key))continue;
+    await tg(stage==='due'?`⏰ مهمتك${x.date<today?' (متأخرة)':' اليوم'}: ${x.title}\nالتاريخ: ${x.date}${x.time?' '+x.time:''}${x.notes?'\n'+x.notes:''}`:`⏳ مهمتك غدًا: ${x.title}\nالتاريخ: ${x.date}${x.time?' '+x.time:''}${x.notes?'\n'+x.notes:''}`);sent.add(key);n++}
   // 2) الصلاحية
   const stock=await load('stock')||{};console.log('stock:',Object.keys(stock).map(k=>k+'='+Object.keys(stock[k]||{}).map(n=>n+'@'+(stock[k][n].exp||'-')+'x'+stock[k][n].qty).join(',')).join(' | '));
   for(const sec of Object.keys(stock))for(const name of Object.keys(stock[sec]||{})){const e=stock[sec][name];if(!(e.qty>0)||!e.exp)continue;
