@@ -3305,7 +3305,7 @@ function refreshRow(i){const t=task(S.task);if(!t||!t.items)return;const r=(S.dr
   const ex=r.c?r.ex:effExp(t.sec,r.n,r.dt||isoD(new Date())),a=document.querySelector('[data-exi="'+i+'"]');if(a)a.textContent=ex?fmtD(ex)+(r.c?'':' (من قائمة المدير)'):'';
   const b=document.querySelector('[data-res="'+i+'"]');if(b)b.textContent=Math.max(0,Number(r.prev||0)+Number(r.dl||0))}
 function itemsText(v){if(!Array.isArray(v))return '';return v.map(r=>`${r.n}: ${(r.v||[]).join(' / ')}${r.prev!==undefined?` [أمس: ${r.prev}${r.dl?`، التغيير: ${r.dl>0?'+':''}${r.dl}`:''}]`:''}${r.dt||r.ex?' ('+(r.dt?fmtD(r.dt):'')+(r.ex?(r.dt?' — ':'')+'الصلاحية '+fmtD(r.ex):'')+')':''}`).join('، ')}
-function sbShow(k){if(S.forPrint)return true;const dm=S.sbDef&&S.sbDef[S.tab];return S.sbh&&S.sbh[k]!==undefined?S.sbh[k]:(dm?dm!=='closed':!/^(emp|sum):/.test(k))}
+function sbShow(k){if(S.forPrint)return true;const dm=S.sbDef&&S.sbDef[S.tab];return S.sbh&&S.sbh[k]!==undefined?S.sbh[k]:(dm?dm!=='closed':false)}
 let SBK=[];
 function sbx(k,title,inner){SBK.push(k);const o=sbShow(k);return `<div class="sbx"><button class="sbh" data-act="sb-t" data-v="${esc(k)}" aria-expanded="${o}"><span>${title}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${o?`<div class="sbb">${inner}</div>`:''}</div>`}
 function sbBtns(n){n=n||'الأقسام';return `<div class="chips noprint" style="margin:6px 0"><button class="btn sm" data-act="sb-all" data-v="open">عرض كل ${n}</button><button class="btn sm" data-act="sb-all" data-v="closed">إخفاء كل ${n}</button></div>`}
