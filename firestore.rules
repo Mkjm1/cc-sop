@@ -60,7 +60,8 @@ service cloud.firestore {
 
     // Secret personal links (one per person: chef / management). Only the manager manages them.
     match /coffee_keys/{key} {
-      allow read, delete: if isManager();
+      allow read: if isStaff();
+      allow delete: if isManager();
       allow create: if isManager()
         && key.matches('[0-9a-f]{24}')
         && request.resource.data.keys().hasOnly(['who', 'at'])
