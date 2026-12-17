@@ -103,6 +103,7 @@ textarea{min-height:84px;resize:vertical}
 .back{border:0;background:none;color:var(--accent);font-weight:600;padding:4px 0;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}}}
+body.en [style*="text-align:right"]{text-align:left!important}
 body.en td,body.en th{text-align:left!important}
 body.en .tab{font-size:.68rem}
 @media print{body.printing *{visibility:hidden!important}body.printing .ptarget,body.printing .ptarget *{visibility:visible!important}body.printing .ptarget{position:absolute;left:0;top:0;width:100%;background:#fff}body.printing .noprint{display:none!important}@page{size:A4;margin:10mm}html,body.printing{background:#fff!important;color:#111!important;--bg:#fff;--surface:#fff;--surface2:#f1f1f1;--fg:#111;--muted:#555;--line:#ccc;--accent:#0e6b4e;--accent-soft:#d9efe4;--good:#17803d;--good-soft:#dcf3e3;--warn:#a85a05;--warn-soft:#fbead2;--bad:#b3261e;--bad-soft:#fbe0dd;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.printing .ptarget .scroll{overflow:visible!important}body.printing .ptarget table{width:100%!important;min-width:0!important;font-size:11px}body.printing .ptarget tr,body.printing .ptarget h4,body.printing .ptarget h3{break-inside:avoid}body.printing .ptarget h3,body.printing .ptarget h4{break-after:avoid}body.printing .ptarget thead{display:table-header-group}}
@@ -132,11 +133,11 @@ html[data-ui=desk] #app>main:only-child,html[data-ui=desk] .app>main:first-child
 /* ================= Apple-inspired theme (clean, airy, blue accent, pill buttons) ================= */
 :root{--bg:#f5f5f7;--surface:#ffffff;--surface2:#ececf0;--fg:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--accent:#0071e3;--accent-fg:#ffffff;--accent-soft:#e8f1fc;
   --good:#1f8a3b;--good-soft:#e2f4e7;--warn:#b25000;--warn-soft:#fff0dc;--bad:#d70015;--bad-soft:#ffe8ea;
-  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','IBM Plex Sans Arabic','Segoe UI',Roboto,Tahoma,Arial,sans-serif;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04);--barbg:rgba(245,245,247,.82);--tabbg:rgba(255,255,255,.82);--th:#f3f3f6;--hover:#f8f8fa;--accent-soft2:#d6e8fb;--accent-h:#0066cc;--ring:rgba(0,113,227,.4)}
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','IBM Plex Sans Arabic','Segoe UI',Roboto,Tahoma,Arial,sans-serif;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04);--barbg:rgba(245,245,247,.94);--tabbg:rgba(255,255,255,.94);--th:#f3f3f6;--hover:#f8f8fa;--accent-soft2:#d6e8fb;--accent-h:#0066cc;--ring:rgba(0,113,227,.4)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1c1c1e;--surface2:#2c2c2e;--fg:#f5f5f7;--muted:#98989d;--line:#2f2f33;--accent:#2997ff;--accent-fg:#fff;--accent-soft:#0c2a47;
-  --good:#30d158;--good-soft:#10301a;--warn:#ff9f0a;--warn-soft:#3a2806;--bad:#ff453a;--bad-soft:#3d1412;--shadow:none;--barbg:rgba(0,0,0,.72);--tabbg:rgba(28,28,30,.82);--th:#262628;--hover:#232326;--accent-soft2:#12375d;--accent-h:#4aa8ff;--ring:rgba(41,151,255,.45)}}
+  --good:#30d158;--good-soft:#10301a;--warn:#ff9f0a;--warn-soft:#3a2806;--bad:#ff453a;--bad-soft:#3d1412;--shadow:none;--barbg:rgba(0,0,0,.9);--tabbg:rgba(28,28,30,.94);--th:#262628;--hover:#232326;--accent-soft2:#12375d;--accent-h:#4aa8ff;--ring:rgba(41,151,255,.45)}}
 :root[data-theme="dark"]{--bg:#000;--surface:#1c1c1e;--surface2:#2c2c2e;--fg:#f5f5f7;--muted:#98989d;--line:#2f2f33;--accent:#2997ff;--accent-fg:#fff;--accent-soft:#0c2a47;
-  --good:#30d158;--good-soft:#10301a;--warn:#ff9f0a;--warn-soft:#3a2806;--bad:#ff453a;--bad-soft:#3d1412;--shadow:none;--barbg:rgba(0,0,0,.72);--tabbg:rgba(28,28,30,.82);--th:#262628;--hover:#232326;--accent-soft2:#12375d;--accent-h:#4aa8ff;--ring:rgba(41,151,255,.45)}
+  --good:#30d158;--good-soft:#10301a;--warn:#ff9f0a;--warn-soft:#3a2806;--bad:#ff453a;--bad-soft:#3d1412;--shadow:none;--barbg:rgba(0,0,0,.9);--tabbg:rgba(28,28,30,.94);--th:#262628;--hover:#232326;--accent-soft2:#12375d;--accent-h:#4aa8ff;--ring:rgba(41,151,255,.45)}
 body{-webkit-font-smoothing:antialiased}
 h2{font-size:1.65rem;font-weight:700;line-height:1.2}
 h3{font-size:1.05rem;font-weight:600}
@@ -166,6 +167,13 @@ button.stat.sel{box-shadow:0 0 0 2px var(--accent)}
 .limit{border-radius:14px;font-weight:500}
 .sbx{border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
 .sbx>.sbh{background:var(--surface);color:var(--fg);border-bottom:1px solid var(--line);font-weight:600;padding:13px 16px}
+/* smoothness */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a,select,summary,[data-act]{touch-action:manipulation}
+.sbx>.sbh,.row,.tab,.chip,.stat{transition:background-color .15s,color .15s,transform .1s}
+.row:active,.stat:active,.sbx>.sbh:active{transform:scale(.985)}
+@media (prefers-reduced-motion:no-preference){.sbb-in{animation:sbIn .18s ease-out}@keyframes sbIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* layered report colors: each nesting level shifts a step along the gradient */
 .sbx{background:#ffffff}.sbx>.sbh{background:#f4f6fb}
 .sbx .sbx{background:#f8fafe}.sbx .sbx>.sbh{background:#e9f0fa}
@@ -282,6 +290,7 @@ html[data-theme=dark] .sx-banner .sx-ar{background:rgba(255,255,255,.14);color:#
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
+<script>try{var _o=JSON.parse(localStorage.getItem('fs_manage_v1')||'null');if(_o&&_o.S&&_o.S.lang==='en'){var _a=document.getElementById('app');document.documentElement.dir='ltr';document.documentElement.lang='en';_a.dir='ltr';_a.lang='en';document.body.classList.add('en')}}catch(e){}</script>
 <div id="toastbox"></div>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -2843,7 +2852,7 @@ function reportPreview(sec,F,T){
   const r=reportData(sec,F,T),f=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB'),stN={pending:'لم تُنفَّذ',late:'متأخرة',done:'منجزة',nc:'غير مطابقة'};
   const tot=r.secs.reduce((a,x)=>({d:a.d+x.d,n:a.n+x.n,m:a.m+x.m}),{d:0,n:0,m:0}),totN=tot.d+tot.n+tot.m;
   const sumRows=r.secs.map(x=>`<tr><td>${x.name}</td><td>${x.d}</td><td>${x.n}</td><td>${x.m}</td><td>${x.pct}%</td></tr>`).join('');
-  const dayArr=r.byDay.map(d=>{const dn=new Date(d.k+'T00:00:00').toLocaleDateString(S.lang==='en'?'en-GB':'ar',{weekday:'long'});
+  let _dA;const dayArrF=()=>_dA||(_dA=r.byDay.map(d=>{const dn=new Date(d.k+'T00:00:00').toLocaleDateString(S.lang==='en'?'en-GB':'ar',{weekday:'long'});
    const boxes=SEC.map(sc=>{const dn1=d.done.filter(l=>task(l.tid).sec===sc.id),nc1=d.nc.filter(l=>task(l.tid).sec===sc.id),ms1=d.miss.filter(x=>x.sec===sc.id);
     if(!dn1.length&&!nc1.length&&!ms1.length)return '';
     const inner=`${dn1.length?`<b>المهام المنجزة</b><div class="scroll"><table style="min-width:460px"><tr><th>الوقت</th><th>المهمة</th><th>المنفّذ</th><th>المشرف</th><th>التفاصيل</th></tr>${dn1.map(l=>{const t=task(l.tid);return `<tr><td>${tstr(l.at)}</td><td>${esc(t.title)}${l.edited?' <span class="chip c-warn">معدّلة</span>':''}</td><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${esc(l.sup||'')}</td><td>${recHTML(l)}</td></tr>`}).join('')}</table></div>`:''}
@@ -2851,18 +2860,18 @@ function reportPreview(sec,F,T){
      ${ms1.length?`<b>المهام غير المنفّذة</b><div class="scroll"><table style="min-width:360px"><tr><th>المهمة</th><th>الموعد</th><th>الحالة</th></tr>${ms1.map(x=>`<tr><td>${esc(x.title)}</td><td>${x.time||'—'}</td><td>${stN[x.st]||x.st}</td></tr>`).join('')}</table></div>`:''}`;
     return sbx('r:'+d.k+':'+sc.id,`${sc.name} · ${dn1.length} منجزة · ${nc1.length} غير مطابقة · ${ms1.length} غير منفّذة`,inner)}).join('');
    return {k:d.k,n:d.done.length+d.nc.length+d.miss.length,h:`<div data-day="1" style="border-top:1px solid var(--line);padding-top:8px"><h3>${f(d.k)} — ${dn}</h3>
-   <div class="hint">${d.done.length} منجزة · ${d.nc.length} غير مطابقة · ${d.miss.length} غير منفّذة</div>${boxes||'<div class="hint">لا نشاط في هذا اليوم</div>'}</div>`}});
+   <div class="hint">${d.done.length} منجزة · ${d.nc.length} غير مطابقة · ${d.miss.length} غير منفّذة</div>${boxes||'<div class="hint">لا نشاط في هذا اليوم</div>'}</div>`}}));
   const MS=monthsOf(F,T),inM=(m,d)=>d>=m.F&&d<=m.T,no=t=>`<div class="hint">${t}</div>`;
   const bm=(key,fn)=>MS.map(m=>{const o=fn(m);return sbx(key+':'+m.k,`${m.label} · ${o.n}`,o.n?o.h:no(o.e||'لا بيانات في هذا الشهر.'))}).join('');
-  const daily=MS.map(m=>{const ds=dayArr.filter(x=>inM(m,x.k));return sbx('r:dm:'+m.k,`${m.label} · ${ds.reduce((a,x)=>a+x.n,0)} نشاط`,ds.map(x=>x.h).join(''))}).join('');
-  const empH=bm('r:emp',m=>{const em=reportData(sec,m.F,m.T).emp;
+  const daily=()=>MS.map(m=>{const ds=dayArrF().filter(x=>inM(m,x.k));return sbx('r:dm:'+m.k,`${m.label} · ${ds.reduce((a,x)=>a+x.n,0)} نشاط`,ds.map(x=>x.h).join(''))}).join('');
+  const empH=()=>bm('r:emp',m=>{const em=reportData(sec,m.F,m.T).emp;
     return {n:em.length+(S.empLog||[]).filter(y=>!em.some(x=>x.e===y.emp)&&inM(m,isoD(y.at))).length,h:`<div class="scroll"><table style="min-width:560px"><tr><th>الموظف</th><th>القسم</th><th>أيام الفترة</th><th>أيام الحضور</th><th>الإجازة</th><th>الغياب</th><th>ملاحظات المدير</th></tr>${em.map(x=>`<tr><td dir="ltr" style="text-align:right">${esc(x.e)}</td><td>${x.g}</td><td>${x.N}</td><td>${x.pr}</td><td>${x.lv}${x.lv&&x.why?` (<span data-notr>${esc(x.why)}</span>)`:''}</td><td>${x.ab}</td><td>${empNotes(x.e).filter(y=>inM(m,isoD(y.at))).map(y=>`<div class="hl2">${dstr(y.at)}: ${esc(y.title||'')} — <span data-notr>${esc(y.text)}</span></div>`).join('')||'—'}</td></tr>`).join('')}</table></div>${(()=>{const nm=new Set(em.map(x=>x.e)),X=(S.empLog||[]).filter(y=>!nm.has(y.emp)&&inM(m,isoD(y.at)));return X.length?`<b>ملاحظات على المشرفين</b>`+X.map(y=>`<div class="hl2">${dstr(y.at)} ${esc(y.emp)}: ${esc(y.title||'')} — <span data-notr>${esc(y.text)}</span></div>`).join(''):''})()}`}});
-  const mrH=bm('r:mr',m=>{const L=r.mr.filter(x=>inM(m,x.date));return {n:L.length,e:'لا مهام خاصة في هذا الشهر.',h:`<div class="scroll"><table style="min-width:520px"><tr><th>العنوان</th><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th>ملاحظات</th></tr>${L.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.type||'—')}</td><td>${f(x.date)}</td><td>${x.time}</td><td>${x.done?'منجزة':'قيد التنفيذ'}</td><td><span data-notr>${esc(x.notes||'')}</span></td></tr>`).join('')}</table></div>`}});
-  const cfH=bm('r:cf',m=>{const C=w=>coffeeOf(w,m.F,m.T),n=cfCount(C('chef'))+cfCount(C('mgmt')),tb=(w,nm)=>`<b>${nm}: ${cfCount(C(w))}</b><div class="scroll"><table style="min-width:300px"><tr><th>#</th><th>التاريخ</th><th>الوقت</th><th>الكمية</th><th>سجّلها</th></tr>${C(w).map((c,i)=>`<tr><td>${i+1}</td><td>${dstr(c.at)}</td><td>${tstr(c.at)}</td><td>${c.n===undefined?1:c.n}${c.manual?' <span class="chip c-warn">تعديل المدير</span>':''}</td><td>${esc(c.by||'')}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</table></div>`;
+  const mrH=()=>bm('r:mr',m=>{const L=r.mr.filter(x=>inM(m,x.date));return {n:L.length,e:'لا مهام خاصة في هذا الشهر.',h:`<div class="scroll"><table style="min-width:520px"><tr><th>العنوان</th><th>النوع</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th>ملاحظات</th></tr>${L.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.type||'—')}</td><td>${f(x.date)}</td><td>${x.time}</td><td>${x.done?'منجزة':'قيد التنفيذ'}</td><td><span data-notr>${esc(x.notes||'')}</span></td></tr>`).join('')}</table></div>`}});
+  const cfH=()=>bm('r:cf',m=>{const C=w=>coffeeOf(w,m.F,m.T),n=cfCount(C('chef'))+cfCount(C('mgmt')),tb=(w,nm)=>`<b>${nm}: ${cfCount(C(w))}</b><div class="scroll"><table style="min-width:300px"><tr><th>#</th><th>التاريخ</th><th>الوقت</th><th>الكمية</th><th>سجّلها</th></tr>${C(w).map((c,i)=>`<tr><td>${i+1}</td><td>${dstr(c.at)}</td><td>${tstr(c.at)}</td><td>${c.n===undefined?1:c.n}${c.manual?' <span class="chip c-warn">تعديل المدير</span>':''}</td><td>${esc(c.by||'')}</td></tr>`).join('')||'<tr><td colspan="5">—</td></tr>'}</table></div>`;
     return {n,e:'لا قهوة مسجّلة في هذا الشهر.',h:`<div class="hint">قهوة الشيف: ${cfCount(C('chef'))} · قهوة الإدارة: ${cfCount(C('mgmt'))}</div>${tb('chef','الشيف')}${tb('mgmt','الإدارة')}`}});
-  const trH=bm('r:tr',m=>{const L=r.tr.filter(l=>inM(m,isoD(l.at)));return {n:L.length,e:'لا تدريب في هذا الشهر.',h:`<div class="scroll"><table style="min-width:420px"><tr><th>التاريخ</th><th>البرنامج</th><th>المتدرب</th><th>الاختبار</th></tr>${L.map(l=>`<tr><td>${dstr(l.at)}</td><td>${esc(l.ptitle)}</td><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${l.total?l.score+'/'+l.total:'—'}</td></tr>`).join('')}</table></div>`}});
-  const orH=bm('r:or',m=>{const L=(S.orders||[]).filter(o=>inM(m,o.date));return {n:L.length,e:'لا طلبيات في هذا الشهر.',h:`<div class="scroll"><table style="min-width:520px"><tr><th>الرمز</th><th>الاسم</th><th>النوع</th><th>التاريخ</th><th>من قبل</th><th>الأصناف</th></tr>${L.map(o=>`<tr><td dir="ltr">${esc(o.code)}</td><td>${esc(o.name)}</td><td>${esc(o.type||'—')}</td><td>${f(o.date)}</td><td>${esc(o.by)}</td><td>${(o.items||[]).map(x=>esc(x.n)+' '+esc(x.q)+' '+esc(x.u)).join('، ')}</td></tr>`).join('')}</table></div>`}});
-  const auH=bm('r:au',m=>{const L=r.au.filter(a=>inM(m,isoD(a.at)));return {n:L.length,e:'لا تعديلات في هذا الشهر.',h:`<div class="scroll"><table style="min-width:520px"><tr><th>ما تغيّر</th><th>كان</th><th>صار</th><th>السبب</th><th>بواسطة</th><th>الوقت</th></tr>${L.map(a=>`<tr><td>${esc(a.what)}</td><td>${esc(a.old)}</td><td>${esc(a.nw)}</td><td><span data-notr>${esc(a.why)}</span></td><td>${a.sup}</td><td>${dstr(a.at)} ${tstr(a.at)}</td></tr>`).join('')}</table></div>`}});
+  const trH=()=>bm('r:tr',m=>{const L=r.tr.filter(l=>inM(m,isoD(l.at)));return {n:L.length,e:'لا تدريب في هذا الشهر.',h:`<div class="scroll"><table style="min-width:420px"><tr><th>التاريخ</th><th>البرنامج</th><th>المتدرب</th><th>الاختبار</th></tr>${L.map(l=>`<tr><td>${dstr(l.at)}</td><td>${esc(l.ptitle)}</td><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${l.total?l.score+'/'+l.total:'—'}</td></tr>`).join('')}</table></div>`}});
+  const orH=()=>bm('r:or',m=>{const L=(S.orders||[]).filter(o=>inM(m,o.date));return {n:L.length,e:'لا طلبيات في هذا الشهر.',h:`<div class="scroll"><table style="min-width:520px"><tr><th>الرمز</th><th>الاسم</th><th>النوع</th><th>التاريخ</th><th>من قبل</th><th>الأصناف</th></tr>${L.map(o=>`<tr><td dir="ltr">${esc(o.code)}</td><td>${esc(o.name)}</td><td>${esc(o.type||'—')}</td><td>${f(o.date)}</td><td>${esc(o.by)}</td><td>${(o.items||[]).map(x=>esc(x.n)+' '+esc(x.q)+' '+esc(x.u)).join('، ')}</td></tr>`).join('')}</table></div>`}});
+  const auH=()=>bm('r:au',m=>{const L=r.au.filter(a=>inM(m,isoD(a.at)));return {n:L.length,e:'لا تعديلات في هذا الشهر.',h:`<div class="scroll"><table style="min-width:520px"><tr><th>ما تغيّر</th><th>كان</th><th>صار</th><th>السبب</th><th>بواسطة</th><th>الوقت</th></tr>${L.map(a=>`<tr><td>${esc(a.what)}</td><td>${esc(a.old)}</td><td>${esc(a.nw)}</td><td><span data-notr>${esc(a.why)}</span></td><td>${a.sup}</td><td>${dstr(a.at)} ${tstr(a.at)}</td></tr>`).join('')}</table></div>`}});
   return `<div id="repbox" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
    <div class="hint">محتوى ملف PDF · ${r.sname} · من ${f(F)} إلى ${f(T)} (${r.N} يوم) · كل قسم وكل شهر في خانة قابلة للعرض والإخفاء</div>
    ${sbBtns()}
@@ -3330,7 +3339,7 @@ function refreshRow(i){const t=task(S.task);if(!t||!t.items)return;const r=(S.dr
 function itemsText(v){if(!Array.isArray(v))return '';return v.map(r=>`${r.n}: ${(r.v||[]).join(' / ')}${r.prev!==undefined?` [أمس: ${r.prev}${r.dl?`، التغيير: ${r.dl>0?'+':''}${r.dl}`:''}]`:''}${r.dt||r.ex?' ('+(r.dt?fmtD(r.dt):'')+(r.ex?(r.dt?' — ':'')+'الصلاحية '+fmtD(r.ex):'')+')':''}`).join('، ')}
 function sbShow(k){if(S.forPrint)return true;const dm=S.sbDef&&S.sbDef[S.tab];return S.sbh&&S.sbh[k]!==undefined?S.sbh[k]:(dm?dm!=='closed':false)}
 let SBK=[];
-function sbx(k,title,inner){SBK.push(k);const o=sbShow(k);return `<div class="sbx"><button class="sbh" data-act="sb-t" data-v="${esc(k)}" aria-expanded="${o}"><span>${title}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${o?`<div class="sbb">${inner}</div>`:''}</div>`}
+function sbx(k,title,inner){SBK.push(k);const o=sbShow(k);if(o&&typeof inner==='function')inner=inner();return `<div class="sbx"><button class="sbh" data-act="sb-t" data-v="${esc(k)}" aria-expanded="${o}"><span>${title}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${o?`<div class="sbb${S.sbAnim===k?' sbb-in':''}">${inner}</div>`:''}</div>`}
 function sbBtns(n){n=n||'الأقسام';return `<div class="chips noprint" style="margin:6px 0"><button class="btn sm" data-act="sb-all" data-v="open">عرض كل ${n}</button><button class="btn sm" data-act="sb-all" data-v="closed">إخفاء كل ${n}</button></div>`}
 function recHTML(l){const v=l.vals;let h='';
   if(Array.isArray(v))h=v.map(r=>`${esc(r.n)}: ${esc((r.v||[]).join(' / '))}${r.prev!==undefined?` <span class="hl2">[أمس: ${r.prev}${r.dl?`، التغيير: ${r.dl>0?'+':''}${r.dl}`:''}]</span>`:''}${r.ex?` <span class="hl">الصلاحية ${fmtD(r.ex)}</span>`:''}`).join('، ');
@@ -3573,7 +3582,7 @@ function printEl(el){
   const go=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('الطباعة غير متاحة هنا')}setTimeout(()=>f.remove(),60000)};
   setTimeout(go,700)}
 /* ---------- render ---------- */
-function render(){applyUI();SBK=[];
+function render(){applyUI();setDir();SBK=[];
   TASKS.forEach(t=>{if(t.items&&t.items.mode===undefined)t.items.mode=MODEDEF[t.title]||''});
   rollover();checkLate();checkExpiry();syncHist();
   const a=$('#app');
@@ -3875,7 +3884,7 @@ document.addEventListener('click',e=>{
     else{S.ordId=(S.ordId||0)+1;S.orders.push({id:S.ordId,code:'ORD-'+String(S.ordId).padStart(4,'0'),name:f.name.trim(),type:(f.type||'').trim(),date:f.date,by:supName(),at:new Date(),items})}
     S.ordForm=null;render();toast('حُفظت الطلبية')}
   else if(a==='ord-del'){if(S.role!=='m')return;if(S.delAsk==='o'+v){S.orders=S.orders.filter(x=>String(x.id)!==v);S.delAsk=null;render();toast('حُذفت الطلبية')}else{S.delAsk='o'+v;render()}}
-  else if(a==='sb-t'){S.sbh=S.sbh||{};S.sbh[v]=!sbShow(v);render()}
+  else if(a==='sb-t'){S.sbh=S.sbh||{};S.sbh[v]=!sbShow(v);S.sbAnim=S.sbh[v]?v:null;render();S.sbAnim=null}
   else if(a==='sb-all'){S.sbDef=Object.assign({},S.sbDef,{[S.tab]:v});SBK.forEach(k=>{if(S.sbh)delete S.sbh[k]});render()}
   else if(a==='sr-v'){S.srv=S.srv===v?'':v;render()}
   else if(a==='sr-open'){const t=task(Number(v));S.tab='sec';S.sec=t.sec;S.task=t.id;S.draft={};render()}
