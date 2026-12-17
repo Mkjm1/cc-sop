@@ -237,10 +237,10 @@ html[data-ui=phone] .back{min-height:44px;padding:10px 20px 10px 16px;font-size:
 .nt.auto .nt-t{display:block;overflow:visible;-webkit-line-clamp:unset}
 .nt-a{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:40px}
 /* collapsible colored banner */
-.sx-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:18px 0 10px;padding:14px 18px;border:0;border-radius:18px;background:linear-gradient(135deg,#0f9d8a,#0a6b7a);color:#fff;font:inherit;font-size:1.05rem;font-weight:700;text-align:start;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.14);transition:transform .1s}
+.sx-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:18px 0 10px;padding:14px 18px;border:0;border-radius:18px;background:linear-gradient(90deg,#eef1f8 0%,#ecf0f8 45%,#cfe1fb 100%);color:#1d1d1f;font:inherit;font-size:1.05rem;font-weight:700;text-align:start;cursor:pointer;box-shadow:none;transition:transform .1s}
 .sx-banner:active{transform:scale(.99)}
 .sx-banner:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sx-banner .sx-ar{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);font-size:.9rem}
+.sx-banner .sx-ar{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(29,29,31,.08);color:#1d1d1f;font-size:.9rem}
 /* today summary banner */
 .sum-hd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:6px 0 14px;padding:24px 20px;border-radius:20px;background:linear-gradient(105deg,#eef1f8 0%,#ecf0f8 50%,#cfe1fb 100%);color:#1d1d1f;text-align:center}
 .sum-hd b{font-size:1.6rem;font-weight:700;line-height:1.2;letter-spacing:0;color:#1d1d1f}
@@ -252,7 +252,10 @@ html[data-theme=dark] .sum-hd b,html.dark .sum-hd b{color:#f5f5f7}
 @media(prefers-color-scheme:dark){html:not([data-theme=light]):not(.light) .sum-hd{background:linear-gradient(105deg,#1c1c1e 0%,#1a2030 50%,#16294d 100%)}html:not([data-theme=light]):not(.light) .sum-hd b{color:#f5f5f7}}
 /* coffee date card */
 .cf-date{border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);margin:10px 0}
-.cf-dh{padding:14px 18px;background:linear-gradient(135deg,#0f9d8a,#0a6b7a);color:#fff;text-align:center;font-size:1.15rem;font-weight:800}
+.cf-dh{padding:14px 18px;background:linear-gradient(90deg,#eef1f8 0%,#ecf0f8 45%,#cfe1fb 100%);color:#1d1d1f;text-align:center;font-size:1.15rem;font-weight:800}
+html[data-theme=dark] .sx-banner,html[data-theme=dark] .cf-dh{background:linear-gradient(90deg,#1c1c1e 0%,#1a2030 50%,#16294d 100%);color:#f5f5f7}
+html[data-theme=dark] .sx-banner .sx-ar{background:rgba(255,255,255,.14);color:#f5f5f7}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .sx-banner,html:not([data-theme=light]) .cf-dh{background:linear-gradient(90deg,#1c1c1e 0%,#1a2030 50%,#16294d 100%);color:#f5f5f7}html:not([data-theme=light]) .sx-banner .sx-ar{background:rgba(255,255,255,.14);color:#f5f5f7}}
 .cf-db{padding:16px;display:flex;flex-direction:column;gap:12px}
 .cf-db .cols{margin:0}.cf-db .chips{justify-content:center}
 </style>
