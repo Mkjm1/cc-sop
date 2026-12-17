@@ -70,6 +70,7 @@ button.stat{font:inherit;color:inherit;cursor:pointer;width:100%}button.stat.sel
 .btn.on-yes{background:var(--good);color:#fff;border-color:var(--good)}.btn.on-yes::before{content:"✓ "}.btn.on-no{background:var(--bad);color:#fff;border-color:var(--bad)}
 .btn:active{transform:scale(.97)}.btn{transition:background .12s,transform .08s}
 .hl{color:var(--bad);font-weight:700}.hl2{color:var(--accent);font-weight:600}
+.attc{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:start}.attc .attr{display:inline-flex;align-items:center;gap:8px}
 .sbx{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}.sbx>.sbh{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;text-align:start}.sbx>.sbb{padding:8px 10px}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}
@@ -2937,10 +2938,12 @@ function sAttend(){
   return `<h2>الحضور والانصراف</h2>
   ${SEC.concat([{id:'kclean',name:'عمال نظافة المطبخ'},{id:'cash',name:'الكاشير'},{id:'lead',name:'رؤساء الموظفين'}]).map(s=>`<h3 style="margin-top:6px">${s.name}</h3><div class="list">${EMPS[s.id].map(e=>{
    const st=S.present[e],a=S.attendance[e]||{};
-   return `<div class="panel"><div class="sec-head"><b dir="ltr">${e}</b>${st==='in'?`<span class="chip c-good">حاضر ${a.in||''}</span>`:st==='out'?`<span class="chip c-mute">انصرف ${a.out||''}</span>`:st==='absent'?`<span class="chip c-bad">غير موجود: <span data-notr>${esc(a.why||'')}</span></span>`:'<span class="chip c-mute">لم يُسجَّل</span>'}</div>
-   ${st==='absent'?`<div class="chips" style="margin-top:8px"><button class="btn sm" data-act="redis" data-v="${e}|${s.id}">توزيع مهامه على الباقين</button><button class="btn sm" data-act="af-open" data-v="${e}">تصحيح</button></div>`:
+   const done=(st==='in'||st==='out'),open=!done||(S.attOpen&&S.attOpen[e])||S.attFix===e||(S.attTime&&S.attTime.e===e),chp=`${st==='in'?`<span class="chip c-good">حاضر ${a.in||''}</span>`:st==='out'?`<span class="chip c-mute">انصرف ${a.out||''}</span>`:st==='absent'?`<span class="chip c-bad">غير موجود: <span data-notr>${esc(a.why||'')}</span></span>`:'<span class="chip c-mute">لم يُسجَّل</span>'}`;
+   const head=done?`<button type="button" class="attc" data-act="att-tg" data-v="${e}" aria-expanded="${!!open}"><b dir="ltr">${e}</b><span class="attr">${chp}<span aria-hidden="true">${open?'▾':'▸'}</span></span></button>`:`<div class="sec-head"><b dir="ltr">${e}</b>${chp}</div>`;
+   return `<div class="panel">${head}
+   ${!open?'':st==='absent'?`<div class="chips" style="margin-top:8px"><button class="btn sm" data-act="redis" data-v="${e}|${s.id}">توزيع مهامه على الباقين</button><button class="btn sm" data-act="af-open" data-v="${e}">تصحيح</button></div>`:
     `<div class="chips" style="margin-top:8px"><button class="btn sm" data-act="in" data-v="${e}">تسجيل حضور</button><button class="btn sm" data-act="out" data-v="${e}">تسجيل انصراف</button>
-     <select data-abs="${e}" style="width:auto" aria-label="غير موجود"><option value="">غير موجود…</option><option>إجازة</option><option>غياب</option><option>غيره</option></select>${st?`<button class="btn sm" data-act="af-open" data-v="${e}">تصحيح</button>`:''}</div>`}${S.attFix===e?attFixUI(e,st):''}${S.attTime&&S.attTime.e===e?attTimeUI():''}</div>`}).join('')}</div>`).join('')}
+     <select data-abs="${e}" style="width:auto" aria-label="غير موجود"><option value="">غير موجود…</option><option>إجازة</option><option>غياب</option><option>غيره</option></select>${st?`<button class="btn sm" data-act="af-open" data-v="${e}">تصحيح</button>`:''}</div>`}${open&&S.attFix===e?attFixUI(e,st):''}${open&&S.attTime&&S.attTime.e===e?attTimeUI():''}</div>`}).join('')}</div>`).join('')}
   <h3 style="margin-top:6px">طلب إجازة لموظف</h3>
   <div class="panel"><div class="field"><label for="lv-e">الموظف</label><select id="lv-e">${EMPS.all.map(e=>`<option>${e}</option>`).join('')}</select></div>
   <div class="cols"><div class="field"><label for="lv-d">عدد الأيام</label><input id="lv-d" type="number" min="1" value="1"></div></div>
@@ -3755,8 +3758,9 @@ document.addEventListener('click',e=>{
     S.task=null;S.draft={};render();toast(d.res==='yes'?'تم الحفظ وأُرسل إشعار للمدير':'تم الحفظ وأُرسل تقرير عاجل للمدير')}
   else if(a==='in'||a==='out'){S.attTime={e:v,kind:a};S.attFix=null;render()}
   else if(a==='at-cancel'){S.attTime=null;render()}
+  else if(a==='att-tg'){S.attOpen=S.attOpen||{};S.attOpen[v]=!S.attOpen[v];render()}
   else if(a==='at-save'){const t=$('#at-t').value;if(!t){toast('اكتب الوقت من ورقة الحضور');return}
-    const {e,kind}=S.attTime;S.present[e]=kind==='in'?'in':'out';S.attendance[e]={...(S.attendance[e]||{}),[kind]:t};S.attTime=null;render();toast('سُجّل الوقت المكتوب')}
+    const {e,kind}=S.attTime;S.present[e]=kind==='in'?'in':'out';S.attendance[e]={...(S.attendance[e]||{}),[kind]:t};S.attTime=null;if(S.attOpen)delete S.attOpen[e];render();toast('سُجّل الوقت المكتوب')}
   else if(a==='redis'){const [e,sid]=v.split('|');const pend=live().filter(t=>t.sec===sid&&t.status==='pending'&&forShift(t)).length;
     const others=EMPS[sid].filter(x=>x!==e&&S.present[x]!=='absent');
     if(!others.length){toast('لا يوجد موظفون آخرون في هذا القسم. المشرف ينفّذ المهام بنفسه.');return}
@@ -3821,7 +3825,7 @@ document.addEventListener('click',e=>{
     else{S.attendance[v]={why:x};nw=`غير موجود (${x})`}
     S.audit.push({what:'حضور: '+v,old,nw,why:c,sup,at:now});
     note('fix',`تصحيح حضور من ${sup}: ${v}. كان: ${old}. صار: ${nw}. السبب: ${c}`,{at:now});
-    S.attFix=null;render();toast('حُفظ التغيير وأُرسل تنبيه للمدير')}
+    S.attFix=null;if(S.attOpen)delete S.attOpen[v];render();toast('حُفظ التغيير وأُرسل تنبيه للمدير')}
   else if(a==='leave'){const em=$('#lv-e').value,d=$('#lv-d').value,r=$('#lv-r').value.trim();
     if(!r){toast('اكتب سبب الإجازة');return}
     note('leave',`طلب إجازة قدّمه المشرف: ${em}، ${d} يوم، السبب: ${r}.`,{emp:em,days:Number(d)||1,why:r});toast('رُفع الطلب للمدير بانتظار موافقته');$('#lv-r').value=''}
