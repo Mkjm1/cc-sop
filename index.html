@@ -166,6 +166,25 @@ button.stat.sel{box-shadow:0 0 0 2px var(--accent)}
 .limit{border-radius:14px;font-weight:500}
 .sbx{border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
 .sbx>.sbh{background:var(--surface);color:var(--fg);border-bottom:1px solid var(--line);font-weight:600;padding:13px 16px}
+/* layered report colors: each nesting level shifts a step along the gradient */
+.sbx{background:#ffffff}.sbx>.sbh{background:#f4f6fb}
+.sbx .sbx{background:#f8fafe}.sbx .sbx>.sbh{background:#e9f0fa}
+.sbx .sbx .sbx{background:#f1f6fd}.sbx .sbx .sbx>.sbh{background:#dde8f8}
+.sbx .sbx .sbx .sbx{background:#eaf2fc}.sbx .sbx .sbx .sbx>.sbh{background:#d1e1f7}
+.sbx .sbx .sbx .sbx .sbx{background:#e3edfb}.sbx .sbx .sbx .sbx .sbx>.sbh{background:#c5daf6}
+@media(prefers-color-scheme:dark){
+html:not([data-theme=light]) .sbx{background:#1c1c1e}html:not([data-theme=light]) .sbx>.sbh{background:#1c1c1e}
+html:not([data-theme=light]) .sbx .sbx{background:#1a1f2b}html:not([data-theme=light]) .sbx .sbx>.sbh{background:#1a2030}
+html:not([data-theme=light]) .sbx .sbx .sbx{background:#181f30}html:not([data-theme=light]) .sbx .sbx .sbx>.sbh{background:#182540}
+html:not([data-theme=light]) .sbx .sbx .sbx .sbx{background:#172036}html:not([data-theme=light]) .sbx .sbx .sbx .sbx>.sbh{background:#172b4e}
+html:not([data-theme=light]) .sbx .sbx .sbx .sbx .sbx{background:#16233d}html:not([data-theme=light]) .sbx .sbx .sbx .sbx .sbx>.sbh{background:#15315c}
+}
+html[data-theme=dark] .sbx{background:#1c1c1e}html[data-theme=dark] .sbx>.sbh{background:#1c1c1e}
+html[data-theme=dark] .sbx .sbx{background:#1a1f2b}html[data-theme=dark] .sbx .sbx>.sbh{background:#1a2030}
+html[data-theme=dark] .sbx .sbx .sbx{background:#181f30}html[data-theme=dark] .sbx .sbx .sbx>.sbh{background:#182540}
+html[data-theme=dark] .sbx .sbx .sbx .sbx{background:#172036}html[data-theme=dark] .sbx .sbx .sbx .sbx>.sbh{background:#172b4e}
+html[data-theme=dark] .sbx .sbx .sbx .sbx .sbx{background:#16233d}html[data-theme=dark] .sbx .sbx .sbx .sbx .sbx>.sbh{background:#15315c}
+.pdfmode .sbx,.pdfmode .sbx .sbx{background:#fff!important}
 .scroll{border:1px solid var(--line);border-radius:14px}
 th{background:var(--th);font-weight:600;color:var(--muted);font-size:.8rem}
 .tabs{background:var(--tabbg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
