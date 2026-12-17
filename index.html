@@ -241,6 +241,10 @@ html[data-ui=phone] .back{min-height:44px;padding:10px 20px 10px 16px;font-size:
 .sx-banner:active{transform:scale(.99)}
 .sx-banner:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sx-banner .sx-ar{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);font-size:.9rem}
+/* today summary banner */
+.sum-hd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:6px 0 14px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#0f9d8a,#0a6b7a);color:#fff;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.sum-hd b{font-size:1.5rem;font-weight:800;line-height:1.2}
+.sum-hd span{padding:3px 14px;border-radius:980px;background:rgba(255,255,255,.22);font-size:.9rem;font-weight:600}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
@@ -2705,7 +2709,7 @@ function login(){
 function mSummary(){
   const done=S.log.filter(l=>l.res==='yes'&&!l.void&&isoD(l.at)===isoD(today)),open=live().filter(t=>t.status!=='done');
   const nc=live().filter(t=>t.status==='nc').length;
-  return `<h2>ملخص اليوم — ${dstr(today)}</h2>${expBanner()}
+  return `<div class="sum-hd"><b>ملخص اليوم</b><span dir="ltr">${dstr(today)}</span></div>${expBanner()}
   <div class="grid3"><div class="stat"><b>${done.length}</b><span>منجزة</span></div><div class="stat"><b>${open.length}</b><span>غير منجزة</span></div><div class="stat"><b style="color:var(--bad)">${nc}</b><span>غير مطابقة</span></div></div>
   ${sbBtns()}<h3>المهام المنجزة</h3>${SEC.map(sc=>{const L=done.filter(l=>task(l.tid).sec===sc.id);return L.length?sbx('s:d:'+sc.id,`${sc.name} · ${L.length}`,`<div class="scroll"><table><tr><th>الموظف</th><th>المهمة</th><th>الوقت</th><th>بواسطة</th></tr>${L.map(l=>`<tr><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${esc(task(l.tid).title)}${l.edited?' <span class="chip c-warn">معدّلة</span>':''}${l.note?`<div class="hl2">ملاحظة: <span data-notr>${esc(l.note)}</span></div>`:''}</td><td>${tstr(l.at)}</td><td>${esc(l.sup||'')}</td></tr>`).join('')}</table></div>`):''}).join('')||'<div class="hint">لا شيء بعد</div>'}
   <h3>المهام غير المنجزة</h3>${SEC.map(sc=>{const L=open.filter(t=>t.sec===sc.id);return L.length?sbx('s:o:'+sc.id,`${sc.name} · ${L.length}`,`<div class="scroll"><table><tr><th>المهمة</th><th>الاستحقاق</th><th>الحالة</th></tr>${L.map(t=>`<tr><td>${esc(t.title)}</td><td>${t.time}</td><td>${chip(t)}${t.status==='nc'?`<div class="hint">${esc(S.log.filter(l=>l.tid===t.id&&l.res==='no'&&!l.void).pop()?.reason||'')}</div>`:''}${t.note?`<div class="hint"><span data-notr>${esc(t.note)}</span></div>`:''}</td></tr>`).join('')}</table></div>`):''}).join('')||'<div class="hint">لا شيء</div>'}
