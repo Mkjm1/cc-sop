@@ -321,6 +321,9 @@ h3{margin:16px 0 2px}
 h4{margin:14px 0 8px;font-size:.92rem}
 main>h3:first-child,.panel>h3:first-child,.sbb>h4:first-child{margin-top:0}
 .pdfmode h3,.pdfmode h4{background:#e8f3ee!important;border-inline-start-color:#0e6b4e!important;color:#111!important}
+/* notifications: always show the full text */
+.nt,.nt:not(.auto){height:auto!important;overflow:visible}
+.nt-t{display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;cursor:default;flex:0 0 auto}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
@@ -2842,7 +2845,7 @@ function ntGroups(k){const L=S.notes.filter(n=>n.kind!=='late'),g=n=>snInfo(n)?'
 function ntCard(n,k){const op=(S.ntOpen||{})[n.id],ed=n.kind==='memo'&&S.noteEdit===n.id;const fl=(S.ntFull||{})[n.id],si=snInfo(n);return `<div class="panel nt${(op||ed||fl||si)?' auto':''}">
    <div class="sec-head"><span class="selone"><input type="checkbox" data-act="nt-sel" data-v="${n.id}" aria-label="تحديد" ${S.ntSel[n.id]?'checked':''}><span class="chip c-${si?'good':k[n.kind][1]}">${si?'ملاحظة مشرف':k[n.kind][0]}</span></span><span class="hint" dir="ltr">${dstr(n.at)} ${tstr(n.at)}</span></div>
    ${ed?`<div class="field"><textarea id="nt-ed" rows="3">${esc(n.text)}</textarea></div><div class="nt-a"><button class="btn primary sm" data-act="nt-save" data-v="${n.id}">حفظ</button><button class="btn sm" data-act="nt-cancel">إلغاء</button></div>`:
-   `<p class="nt-t" data-act="nt-full" data-v="${n.id}" title="${fl?'':'…'}">${n.kind==='memo'?`<span data-notr>${esc(n.text)}</span>${n.edited?' <span class="chip c-warn">معدّلة</span>':''}`:esc(n.text)}</p>
+   `<p class="nt-t">${n.kind==='memo'?`<span data-notr>${esc(n.text)}</span>${n.edited?' <span class="chip c-warn">معدّلة</span>':''}`:esc(n.text)}</p>
    <div class="nt-a">${n.kind==='memo'?`<button class="btn sm" data-act="nt-edit" data-v="${n.id}">تعديل</button><button class="btn sm ${S.delAsk==='n'+n.id?'bad':''}" data-act="nt-del" data-v="${n.id}">${S.delAsk==='n'+n.id?'تأكيد الحذف':'حذف'}</button>`:
     n.done?`<span class="hint">${esc(n.result||'تمت المعالجة')}${n.mnote?' · ملاحظة: <span data-notr>'+esc(n.mnote)+'</span>':''}</span>`:
     n.kind==='acct'||n.kind==='leave'?`${n.kind==='acct'?`<select id="sh-${n.id}" style="width:auto" aria-label="الوردية"><option value="sm">وردية صباحية</option><option value="se">وردية مسائية</option></select>`:''}<button class="btn primary sm" data-act="approve" data-v="${n.id}">موافقة</button><button class="btn sm" data-act="reject" data-v="${n.id}">رفض</button>`:
