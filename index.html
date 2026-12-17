@@ -170,7 +170,7 @@ th{background:var(--th);font-weight:600;color:var(--muted);font-size:.8rem}
 .tab{border-radius:980px;font-weight:500;color:var(--muted)}
 .tab[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .badge{background:var(--bad)}
-.back{font-weight:500}
+
 .toast{border-radius:980px;padding:12px 20px;box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:center}
 .combo ul{border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 html[data-ui=desk] .tabs{border:0;border-radius:20px;box-shadow:var(--shadow);background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;padding:10px}
@@ -211,6 +211,14 @@ html[data-ui=desk] main{max-width:900px;width:100%}
 html[data-ui=phone] .cols{grid-template-columns:1fr!important}
 html[data-ui=phone] .dsel select{width:auto;min-width:0;padding-inline:8px}html[data-ui=phone] .dsel .dtoday{flex:1 1 100%}html[data-ui=phone] .dsel select[data-p=m]{flex:2.4 1 0}html[data-ui=phone] .dsel select[data-p=y]{flex:1.6 1 0}
 @media(max-width:480px){body.en .bar .who span{display:none}body.en .bar{gap:5px}body.en .bar .btn.sm{padding:7px 10px;font-size:.8rem}}
+/* back button */
+.back{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;width:auto;min-height:40px;padding:8px 18px 8px 14px;margin:0 0 6px;border:1px solid transparent;border-radius:980px;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:.95rem;font-weight:600;line-height:1.2;cursor:pointer;transition:background .15s,transform .1s}
+.back:hover{background:var(--accent-soft2,var(--accent-soft))}
+.back:active{transform:scale(.97)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.back .ba{display:inline-block;width:8px;height:8px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;transform:rotate(45deg);margin-inline-end:2px;flex:0 0 auto}
+body.en .back .ba{transform:rotate(-135deg)}
+html[data-ui=phone] .back{min-height:44px;padding:10px 20px 10px 16px;font-size:1rem}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
@@ -2839,7 +2847,7 @@ function sSections(){
   if(S.sec){
     const s=SEC.find(x=>x.id===S.sec);
     const ts=mine().filter(t=>t.sec===s.id).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-    return `<button class="back" data-act="back">‹ الأقسام</button><h2>${s.name}</h2>${expBanner(s.id)}
+    return `<button class="back" data-act="back"><i class="ba"></i>الأقسام</button><h2>${s.name}</h2>${expBanner(s.id)}
     <div class="list">${ts.map(t=>`<button class="row" data-act="open" data-v="${t.id}" ${t.status==='done'||t.status==='nc'||t.status==='late'?'':''}>
       <div class="t"><b>${esc(t.title)}</b><span>${t.time||'—'}${t.time?` · المدة ${t.dur} دقيقة`:''} · ${t.freq} · ${typeOf(t)}</span></div>${chip(t)}</button>`).join('')||'<div class="hint">لا مهام لهذه الوردية</div>'}</div>`;
   }
@@ -2849,14 +2857,14 @@ function sSections(){
 function emps(secId){return EMPS[secId].filter(e=>S.present[e]!=='absent')}
 function sExec(){
   const t=task(S.task),d=S.draft;
-  if(t.status==='late')return `<button class="back" data-act="back">‹ ${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
+  if(t.status==='late')return `<button class="back" data-act="back"><i class="ba"></i>${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
    <div class="panel"><span class="chip c-warn">متأخرة</span><p>انتهت مدة المهمة (${t.dur} دقيقة). أُرسل إشعار للمدير، ولا يمكن التنفيذ إلا بعد أن يعيد المدير تفعيلها.</p></div>`;
   const done=t.status==='done'||t.status==='nc';
   const rec=S.log.filter(l=>l.tid===t.id&&!l.void).pop();
-  if(done&&rec)return `<button class="back" data-act="back">‹ ${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
+  if(done&&rec)return `<button class="back" data-act="back"><i class="ba"></i>${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
    <div class="panel">${chip(t)}<p>نفّذها: <b dir="ltr">${esc(rec.emp)}</b><br>التاريخ: ${dstr(rec.at)} · الوقت: ${tstr(rec.at)}</p>${rec.reason?`<p>السبب: <span data-notr>${esc(rec.reason)}</span></p>`:''}${recText(rec)?`<p>${esc(recText(rec))}</p>`:''}${rec.edited?'<span class="chip c-warn">معدّلة</span>':''}
    <div class="field" style="margin-top:10px"><label for="tn2">ملاحظة على المهمة</label><textarea id="tn2" rows="2">${esc(rec.note||'')}</textarea></div><button class="btn sm" data-act="tn-save">حفظ الملاحظة</button></div>${fixUI(t,rec)}`;
-  return `<button class="back" data-act="back">‹ ${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
+  return `<button class="back" data-act="back"><i class="ba"></i>${secName(t.sec)}</button><h2>${esc(t.title)}</h2>
   <div class="hint">${t.time?`موعدها ${t.time} · المدة ${t.dur} دقيقة`:'بدون وقت محدد'}${t.note?' · '+esc(t.note):''}</div>
   <div class="panel">
    <div class="field"><label for="emp">الموظف الذي نفّذها</label>
@@ -2967,7 +2975,7 @@ function mTaskForm(e){
   if(!S.tfd)S.tfd=nw?{sec:SEC[0].id,title:'',kind:'yn',type:'',ut:true,time:'09:00',dur:30,sh:'auto',as:'',uf:false,freq:'يومي',fn:2,fd:isoD(today),label:'صنف',qty:'الكمية',idate:false,prog:'',mode:'',sf:''}
    :{sec:t.sec,title:t.title,kind:t.kind||'yn',type:t.type||'',ut:!!t.time,time:t.time||'09:00',dur:t.dur,sh:t.time?(t.shift==='b'?'b':(t.shift===(t.time<'16:00'?'m':'e')?'auto':t.shift)):t.shift,as:t.assign||'',uf:t.freq!=='يومي',freq:t.rep?'كل عدد أيام':t.on?'يوم محدد':t.freq,fn:t.rep?t.rep.n:2,fd:t.rep?t.rep.from:(t.on||isoD(today)),label:t.items?t.items.label:'صنف',qty:t.items?(t.items.qty||[]).join('، '):'الكمية',idate:t.items?!!t.items.date:false,prog:t.prog||'',mode:t.items?(t.items.mode||''):'',sf:t.items?(t.items.sf||''):''};
   const f=S.tfd;
-  return `<button class="back" data-act="t-back">‹ المهام</button><h2>${nw?'مهمة جديدة':'تعديل المهمة'}</h2>
+  return `<button class="back" data-act="t-back"><i class="ba"></i>المهام</button><h2>${nw?'مهمة جديدة':'تعديل المهمة'}</h2>
   <div class="panel">
    <div class="field"><label for="tf-s">القسم</label><select id="tf-s" ${nw?'':'disabled'}>${SEC.map(s=>`<option value="${s.id}" ${s.id===f.sec?'selected':''}>${s.name}</option>`).join('')}</select></div>
    <div class="field"><label for="tf-t">عنوان المهمة</label><input id="tf-t" value="${esc(f.title)}"></div>
@@ -3028,15 +3036,15 @@ function saveG(){readG();const f=S.ordForm,g=f.g;if(!(f.name||'').trim()){toast(
   else{S.ordId=(S.ordId||0)+1;S.orders.push({id:S.ordId,code:'ORD-'+String(S.ordId).padStart(4,'0'),name:f.name.trim(),type:f.type||'',date:f.date,by:supName(),at:new Date(),g:JSON.parse(JSON.stringify(g)),items})}
   S.ordForm=null;render();toast('حُفظت الطلبية')}
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||el.dataset.gr===undefined||!S.ordForm||!S.ordForm.g)return;readG();const ri=Number(el.dataset.gr),sp=document.getElementById('gt-'+ri);if(sp)sp.textContent=gTot(S.ordForm.g,S.ordForm.g.rows[ri])});
-function ordPick(){return `<button class="back" data-act="ord-cancel">‹ الطلبيات</button><h2>طلبية جديدة</h2><p class="hint" style="margin:0">اختر نوع الطلبية. «جاهزة» تفتح الجدول كاملًا بأسطره وأكواده وأسمائه، و«فارغة» نفس الجدول بدون الأسماء. كل شيء قابل للتعديل.</p>
+function ordPick(){return `<button class="back" data-act="ord-cancel"><i class="ba"></i>الطلبيات</button><h2>طلبية جديدة</h2><p class="hint" style="margin:0">اختر نوع الطلبية. «جاهزة» تفتح الجدول كاملًا بأسطره وأكواده وأسمائه، و«فارغة» نفس الجدول بدون الأسماء. كل شيء قابل للتعديل.</p>
   ${ORDT.map(t=>`<div class="panel"><b>${esc(t.name)}</b><div class="hint" dir="ltr" style="text-align:left">${esc(t.title)} · ${t.rows.length}</div><div class="chips" style="margin-top:8px"><button class="btn primary sm" data-act="ord-tpl" data-v="${t.id}">جاهزة</button><button class="btn sm" data-act="ord-tpl" data-v="${t.id}:b">فارغة (بدون أسماء)</button></div></div>`).join('')}
   <div class="panel"><b>قائمة بسيطة</b><div class="hint">اسم وصنف وكمية ووحدة</div><button class="btn sm" data-act="ord-simple" style="margin-top:8px">قائمة بسيطة</button></div>`}
 
 function mOrders(){
   if(S.ordPick&&!S.ordForm)return ordPick();
-  if(S.ordForm&&S.ordForm.g)return `<button class="back" data-act="ord-cancel">‹ الطلبيات</button><h2>${S.ordForm.id?'تعديل طلبية':'طلبية جديدة'}</h2>`+gEdit(S.ordForm);
+  if(S.ordForm&&S.ordForm.g)return `<button class="back" data-act="ord-cancel"><i class="ba"></i>الطلبيات</button><h2>${S.ordForm.id?'تعديل طلبية':'طلبية جديدة'}</h2>`+gEdit(S.ordForm);
   if(S.ordForm){const f=S.ordForm;
-   return `<button class="back" data-act="ord-cancel">‹ الطلبيات</button><h2>${f.id?'تعديل قائمة طلبيات':'قائمة طلبيات جديدة'}</h2><div class="panel">
+   return `<button class="back" data-act="ord-cancel"><i class="ba"></i>الطلبيات</button><h2>${f.id?'تعديل قائمة طلبيات':'قائمة طلبيات جديدة'}</h2><div class="panel">
    <div class="field"><label for="o-n">اسم الطلبية</label><input id="o-n" value="${esc(f.name||'')}"></div>
    <div class="field"><label for="o-t">النوع (اختر أو اكتب)</label><input id="o-t" list="o-types" value="${esc(f.type||'')}" autocomplete="off"><datalist id="o-types">${OTYPES.map(x=>`<option value="${x}">`).join('')}</datalist></div>
    <div class="field"><label>التاريخ</label>${DI(`id="o-d" type="date" value="${esc(f.date)}" style="direction:ltr"`)}</div>
@@ -3081,7 +3089,7 @@ const ordCode=()=>'ORD-'+String((S.ordId||0)+1).padStart(4,'0');
 function mMine(){
   const dl=`<datalist id="mf-types">${TYPES.map(x=>`<option value="${x}">`).join('')}</datalist>`;
   if(S.mineForm){const E=S.mineEdit?S.mine.find(x=>x.id===S.mineEdit):null,pre=E&&E.pre||0;
-   return `<button class="back" data-act="m-back">‹ مهامي</button><h2>${E?'تعديل المهمة':'مهمة خاصة جديدة'}</h2><div class="panel">
+   return `<button class="back" data-act="m-back"><i class="ba"></i>مهامي</button><h2>${E?'تعديل المهمة':'مهمة خاصة جديدة'}</h2><div class="panel">
    <div class="field"><label for="mf-t">عنوان المهمة</label><input id="mf-t" value="${esc(E?E.title:'')}"></div>
    <div class="field"><label for="mf-k">نوع المهمة (اختر أو اكتب)</label><input id="mf-k" list="mf-types" autocomplete="off" value="${esc(E?E.type:'')}">${dl}</div>
    <div class="cols"><div class="field"><label for="mf-d">تاريخ التنبيه</label>${DI(`id="mf-d" type="date" value="${E?E.date:isoD(today)}" style="direction:ltr"`)}</div>
@@ -3104,7 +3112,7 @@ function attRows(e,mk){const H=Object.assign({},S.hist),a=S.attendance[e]||{};H[
   return Object.keys(H).filter(d=>d.slice(0,7)===mk).sort().map(d=>({d,...(H[d][e]||{})})).filter(r=>r.st)}
 function empPage(e){const g=ALLG().find(g=>EMPS[g.id].includes(e)),mk=S.evM||isoD(today).slice(0,7),r=empRate(e),A=attRows(e,mk),TL=S.trainLog.filter(l=>l.emp===e).sort((a,b)=>b.at-a.at),PL=(S.trPlan||[]).filter(p=>p.emp===e).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),NL=empNotes(e).slice().reverse();
   const stl=x=>x.st==='in'?'حاضر':x.st==='out'?'حاضر (انصرف)':'غائب';
-  return `<button class="back" data-act="emp-close">‹ الموظفون</button><h2 dir="ltr" style="text-align:right">${esc(e)}</h2><div class="hint">${g?g.name:''}</div>
+  return `<button class="back" data-act="emp-close"><i class="ba"></i>الموظفون</button><h2 dir="ltr" style="text-align:right">${esc(e)}</h2><div class="hint">${g?g.name:''}</div>
   <div class="panel"><h3>تقييم الموظف</h3>${r?`<div class="chips"><span class="chip c-good">★ ${r.avg.toFixed(1)}</span><span class="hint">آخر تقييم ${r.last} · ${r.n} تدريب ${r.prev!=null&&r.prev!==undefined?(r.last>r.prev?'▲ تحسّن':r.last<r.prev?'▼ تراجع':'= ثابت'):''}</span></div>`:'<div class="hint">لا تقييم بعد. يُسجَّل عند إتمام التدريب.</div>'}</div>
   <div class="panel"><h3>الملاحظات</h3><div class="field"><label for="en-x">إضافة ملاحظة</label><textarea id="en-x" rows="2"></textarea></div><button class="btn primary sm" data-act="en-add" data-v="${esc(e)}">حفظ الملاحظة</button>
    ${NL.length?NL.map(x=>`<div class="hl2" style="margin-top:6px">${dstr(x.at)} ${tstr(x.at)} — ${esc(x.sec?x.sec+' · ':'')}${esc(x.title?x.title+': ':'')}<span data-notr>${esc(x.text)}</span> <i>(${esc(x.action||'')} · ${esc(x.sup||x.by||'')})</i></div>`).join(''):'<div class="hint" style="margin-top:6px">لا ملاحظات.</div>'}</div>
@@ -3299,7 +3307,7 @@ function trainLogAdd(p,emp,d,tid){const r=trainCalc(p,d);S.trainLog.push({id:++S
 function sTrain(){
   if(S.run){const p=S.train.find(x=>x.id===S.run),d=S.draft;
    const es=EMPS.all.filter(e=>S.present[e]!=='absent'&&(p.sec==='all'||EMPS[p.sec].includes(e)));
-   return `<button class="back" data-act="tr-back">‹ التدريب</button><h2>${esc(p.title)}</h2>
+   return `<button class="back" data-act="tr-back"><i class="ba"></i>التدريب</button><h2>${esc(p.title)}</h2>
    <div class="field"><label for="tr-e">المتدرب</label><select id="tr-e" data-te="1"><option value="">اختر الموظف…</option>${es.map(e=>`<option ${d.temp===e?'selected':''}>${esc(e)}</option>`).join('')}</select>${d.err==='emp'?'<div class="err">اختر المتدرب.</div>':''}</div>
    ${trainBody(p,d)}<button class="btn primary" data-act="tr-save">حفظ نتيجة التدريب</button>`}
   return `<h2>التدريب</h2><div class="list">${S.train.map(p=>`<button class="row" data-act="tr-run" data-v="${p.id}"><div class="t"><b data-notr>${esc(p.title)}</b><span>${esc(p.ttype||'')} · ${p.sec==='all'?'كل الأقسام':secOrGroup(p.sec)}</span></div></button>`).join('')||'<div class="hint">لا برامج تدريبية بعد. يضيفها المدير.</div>'}</div>`}
@@ -3326,7 +3334,7 @@ function ratingReport(){const names=Array.from(new Set(S.trainLog.filter(l=>l.ra
 function readTR(){const f=S.trForm;if(!f||!$('#tr-t'))return;f.title=$('#tr-t').value;f.ttype=$('#tr-k').value;f.sec=$('#tr-s').value;f.stages=$('#tr-st').value;f.criteria=$('#tr-c').value;f.link=$('#tr-l').value;f.qs=f.qs||[];document.querySelectorAll('[data-qf]').forEach(el=>{const x=f.qs[Number(el.dataset.qi)];if(x)x[el.dataset.qf]=el.value})}
 function mTrain(){
   if(S.trForm){const f=S.trForm;
-   return `<button class="back" data-act="tr-fback">‹ التدريب</button><h2>${f.id?'تعديل برنامج':'برنامج تدريبي جديد'}</h2><div class="panel">
+   return `<button class="back" data-act="tr-fback"><i class="ba"></i>التدريب</button><h2>${f.id?'تعديل برنامج':'برنامج تدريبي جديد'}</h2><div class="panel">
    <div class="field"><label for="tr-t">اسم البرنامج</label><input id="tr-t" value="${esc(f.title||'')}"></div>
    <div class="field"><label for="tr-k">نوع التدريب (اختر أو اكتب)</label><input id="tr-k" list="tr-types" value="${esc(f.ttype||'')}" autocomplete="off"><datalist id="tr-types"><option value="تدريب عملي"><option value="تدريب نظري"><option value="سلامة الغذاء"><option value="النظافة الشخصية"><option value="استخدام المعدات"><option value="خدمة العملاء"></datalist></div>
    <div class="field"><label for="tr-s">القسم المعني</label><select id="tr-s"><option value="all" ${f.sec==='all'?'selected':''}>كل الأقسام</option>${GROUPS().map(g=>`<option value="${g.id}" ${f.sec===g.id?'selected':''}>${g.name}</option>`).join('')}</select></div>
