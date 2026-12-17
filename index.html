@@ -245,6 +245,11 @@ html[data-ui=phone] .back{min-height:44px;padding:10px 20px 10px 16px;font-size:
 .sum-hd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:6px 0 14px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#0f9d8a,#0a6b7a);color:#fff;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.14)}
 .sum-hd b{font-size:1.5rem;font-weight:800;line-height:1.2}
 .sum-hd span{padding:3px 14px;border-radius:980px;background:rgba(255,255,255,.22);font-size:.9rem;font-weight:600}
+/* coffee date card */
+.cf-date{border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);margin:10px 0}
+.cf-dh{padding:14px 18px;background:linear-gradient(135deg,#0f9d8a,#0a6b7a);color:#fff;text-align:center;font-size:1.15rem;font-weight:800}
+.cf-db{padding:16px;display:flex;flex-direction:column;gap:12px}
+.cf-db .cols{margin:0}.cf-db .chips{justify-content:center}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
@@ -3226,10 +3231,11 @@ function cCoffee(){
   ${card('chef','الشيف')}${card('mgmt','الإدارة')}
   ${mgr?`<h3>الروابط الخاصة</h3><div class="panel"><p class="hint" style="margin-top:0">لكل شخص رابط سري واحد. أرسله له وحده (واتساب)، فيحفظه على هاتفه. عند ضياع الهاتف أنشئ رابطًا جديدًا فيتوقف القديم فورًا.</p>
    ${['chef','mgmt'].map(w=>{const k=keys.find(x=>x.who===w);return `<div class="sec-head" style="margin:8px 0"><b>${cfWho(w)}</b><span class="chips">${k?`<button class="btn sm" data-act="cf-copy" data-v="${w}">نسخ الرابط</button>`:''}<button class="btn sm ${S.cfAsk===w?'bad':''}" data-act="cf-newkey" data-v="${w}">${S.cfAsk===w?'تأكيد (يلغي القديم)':k?'رابط جديد':'إنشاء الرابط'}</button></span></div>${S.cfShow===w&&k?`<input readonly dir="ltr" style="width:100%" value="${esc(cfLink(k))}" onfocus="this.select()">`:''}`}).join('')}</div>
-  <h3>تقرير القهوة</h3>
+  <div class="cf-date"><div class="cf-dh">تقرير القهوة</div><div class="cf-db">
   <div class="cols"><div class="field"><label for="cf-f">من تاريخ</label>${DI(`id="cf-f" type="date" value="${F}" style="direction:ltr"`)}</div>
   <div class="field"><label for="cf-t">إلى تاريخ</label>${DI(`id="cf-t" type="date" value="${T}" style="direction:ltr"`)}</div></div>
   <div class="chips"><button class="btn sm" data-act="cf-q" data-v="d">يومي</button><button class="btn sm" data-act="cf-q" data-v="w">أسبوعي</button><button class="btn sm" data-act="cf-q" data-v="m">شهري</button></div>
+  </div></div>
   <div class="panel"><div id="cfrep">${tbl('chef','ملف الشيف')}${tbl('mgmt','ملف الإدارة')}</div>
    <div class="chips noprint" style="margin-top:10px"><button class="btn primary" data-act="pdf-make" data-v="cf">تجهيز PDF</button><button class="btn" data-act="print" data-v="cfrep">طباعة</button></div>${pdfBtns('cf')}</div>`:''}`;
 }
