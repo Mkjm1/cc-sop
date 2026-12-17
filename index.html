@@ -2988,7 +2988,8 @@ function fixUI(t,rec){
 }
 function attTimeUI(){
   const k=S.attTime.kind==='in'?'وقت الدخول':'وقت الخروج';
-  return `<div class="field" style="margin-top:10px"><label for="at-t">${k} (من ورقة الحضور)</label><input id="at-t" type="time" style="direction:ltr;max-width:160px"></div>
+  const lv=S.attTime.kind==='in'?`<div class="field" style="margin-top:10px"><label for="at-s">الحالة</label><select id="at-s" style="max-width:200px"><option value="">حاضر</option><option value="إجازة">إجازة</option><option value="غياب">غياب</option><option value="غيره">غيره</option></select></div>`:'';
+  return `${lv}<div class="field" id="at-tf" style="margin-top:10px"><label for="at-t">${k} (من ورقة الحضور)</label><input id="at-t" type="time" style="direction:ltr;max-width:160px"></div>
    <div class="chips"><button class="btn primary sm" data-act="at-save">حفظ</button><button class="btn sm" data-act="at-cancel">إلغاء</button></div>`;
 }
 function attFixUI(e,st){
@@ -3606,7 +3607,8 @@ document.addEventListener('change',e=>{
   if(['cf-f','cf-t'].includes(e.target.id)){S.cfF=$('#cf-f').value||S.cfF;S.cfT=$('#cf-t').value||S.cfT;if(S.cfF>S.cfT){const x=S.cfF;S.cfF=S.cfT;S.cfT=x}render();return}
   if(['rp-s','rp-f','rp-t'].includes(e.target.id)){S.rpSec=$('#rp-s').value;S.rpF=$('#rp-f').value||S.rpF;S.rpT=$('#rp-t').value||S.rpT;S.exported=false;render();return}
   if(i.lim!==undefined){S.limits[i.lim].v=Number(e.target.value);toast('تم حفظ الحد الجديد');}
-  if(i.abs!==undefined&&e.target.value){const em=i.abs;S.present[em]='absent';S.attendance[em]={why:e.target.value};
+  if(e.target.id==='at-s'){const f=$('#at-tf');if(f)f.style.display=e.target.value?'none':'';return}
+  if(i.abs!==undefined&&e.target.value){const em=i.abs;if(S.attTime&&S.attTime.e===em)S.attTime=null;if(S.attOpen)delete S.attOpen[em];S.present[em]='absent';S.attendance[em]={why:e.target.value};
     note('rep',`${em}: غير موجود (${e.target.value}).`);toast('سُجّل الغياب. استخدم زر التوزيع لتوزيع مهامه.');render()}
 });
 function pickBtn(b){const par=b.parentNode;par.querySelectorAll('.btn.on-yes').forEach(x=>x.classList.remove('on-yes'));b.classList.add('on-yes');
@@ -3759,7 +3761,9 @@ document.addEventListener('click',e=>{
   else if(a==='in'||a==='out'){S.attTime={e:v,kind:a};S.attFix=null;render()}
   else if(a==='at-cancel'){S.attTime=null;render()}
   else if(a==='att-tg'){S.attOpen=S.attOpen||{};S.attOpen[v]=!S.attOpen[v];render()}
-  else if(a==='at-save'){const t=$('#at-t').value;if(!t){toast('اكتب الوقت من ورقة الحضور');return}
+  else if(a==='at-save'){const sv=$('#at-s')?$('#at-s').value:'';
+    if(sv){const em=S.attTime.e;S.present[em]='absent';S.attendance[em]={why:sv};S.attTime=null;if(S.attOpen)delete S.attOpen[em];note('rep',`${em}: غير موجود (${sv}).`);render();toast('سُجّل الغياب. استخدم زر التوزيع لتوزيع مهامه.');return}
+    const t=$('#at-t').value;if(!t){toast('اكتب الوقت من ورقة الحضور');return}
     const {e,kind}=S.attTime;S.present[e]=kind==='in'?'in':'out';S.attendance[e]={...(S.attendance[e]||{}),[kind]:t};S.attTime=null;if(S.attOpen)delete S.attOpen[e];render();toast('سُجّل الوقت المكتوب')}
   else if(a==='redis'){const [e,sid]=v.split('|');const pend=live().filter(t=>t.sec===sid&&t.status==='pending'&&forShift(t)).length;
     const others=EMPS[sid].filter(x=>x!==e&&S.present[x]!=='absent');
