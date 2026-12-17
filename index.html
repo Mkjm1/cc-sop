@@ -3147,11 +3147,11 @@ function empPage(e){const g=ALLG().find(g=>EMPS[g.id].includes(e)),mk=S.evM||iso
 function mEmps(){
   if(S.empView)return empPage(S.empView);
   return `<h2>الموظفون</h2>
-  <div class="panel"><h3 style="margin-bottom:10px">إضافة موظف جديد</h3>
+  ${sbx('emp:add','إضافة موظف جديد',`
    <div class="field"><label for="ne-n">اسم الموظف</label><input id="ne-n" autocomplete="off"></div>
    <div class="field"><label for="ne-s">القسم الذي يعمل فيه</label><select id="ne-s">${ALLG().map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select></div>
-   <button class="btn primary" data-act="emp-add">إضافة الموظف</button></div>
-  ${FBMODE?fbAccountsPanel():`<div class="panel"><h3 style="margin-bottom:10px">الحسابات ورموز الدخول</h3>${S.accounts.map((a,i)=>a.pending?'':`<div class="sec-head" style="margin-bottom:8px"><b>${esc(a.name)}</b><span style="display:flex;gap:6px"><input id="ac-${i}" type="password" inputmode="numeric" placeholder="رمز جديد" style="width:110px;direction:ltr;text-align:left" aria-label="رمز جديد"><button class="btn sm" data-act="ac-code" data-v="${i}">تغيير</button></span></div>${a.role!=='m'?shiftSel(a.name,a.role):''}`).join('')}</div>`}
+   <button class="btn primary" data-act="emp-add">إضافة الموظف</button>`)}
+  ${FBMODE?fbAccountsPanel():`${sbx('emp:acc','الحسابات ورموز الدخول',`${S.accounts.map((a,i)=>a.pending?'':`<div class="sec-head" style="margin-bottom:8px"><b>${esc(a.name)}</b><span style="display:flex;gap:6px"><input id="ac-${i}" type="password" inputmode="numeric" placeholder="رمز جديد" style="width:110px;direction:ltr;text-align:left" aria-label="رمز جديد"><button class="btn sm" data-act="ac-code" data-v="${i}">تغيير</button></span></div>${a.role!=='m'?shiftSel(a.name,a.role):''}`).join('')}`)}`}
   <div class="panel"><h3 style="margin-bottom:10px">نسخة احتياطية</h3><div class="hint" style="margin-bottom:8px">البيانات محفوظة على هذا الجهاز فقط. نزّل نسخة احتياطية بانتظام.</div>
    <div class="chips"><button class="btn sm" data-act="bk-exp">تنزيل نسخة احتياطية</button><label class="btn sm" style="cursor:pointer">استرجاع نسخة<input id="bk-file" type="file" accept="application/json" hidden></label></div></div>
   ${supNotesPanel()}
@@ -3272,7 +3272,7 @@ function refreshRow(i){const t=task(S.task);if(!t||!t.items)return;const r=(S.dr
   const ex=r.c?r.ex:effExp(t.sec,r.n,r.dt||isoD(new Date())),a=document.querySelector('[data-exi="'+i+'"]');if(a)a.textContent=ex?fmtD(ex)+(r.c?'':' (من قائمة المدير)'):'';
   const b=document.querySelector('[data-res="'+i+'"]');if(b)b.textContent=Math.max(0,Number(r.prev||0)+Number(r.dl||0))}
 function itemsText(v){if(!Array.isArray(v))return '';return v.map(r=>`${r.n}: ${(r.v||[]).join(' / ')}${r.prev!==undefined?` [أمس: ${r.prev}${r.dl?`، التغيير: ${r.dl>0?'+':''}${r.dl}`:''}]`:''}${r.dt||r.ex?' ('+(r.dt?fmtD(r.dt):'')+(r.ex?(r.dt?' — ':'')+'الصلاحية '+fmtD(r.ex):'')+')':''}`).join('، ')}
-function sbShow(k){if(S.forPrint)return true;return S.sbh&&S.sbh[k]!==undefined?S.sbh[k]:S.sbDef!=='closed'}
+function sbShow(k){if(S.forPrint)return true;return S.sbh&&S.sbh[k]!==undefined?S.sbh[k]:(k.startsWith('emp:')?false:S.sbDef!=='closed')}
 function sbx(k,title,inner){const o=sbShow(k);return `<div class="sbx"><button class="sbh" data-act="sb-t" data-v="${esc(k)}" aria-expanded="${o}"><span>${title}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${o?`<div class="sbb">${inner}</div>`:''}</div>`}
 function sbBtns(){return `<div class="chips noprint" style="margin:6px 0"><button class="btn sm" data-act="sb-all" data-v="open">عرض كل الأقسام</button><button class="btn sm" data-act="sb-all" data-v="closed">إخفاء كل الأقسام</button></div>`}
 function recHTML(l){const v=l.vals;let h='';
@@ -3425,7 +3425,7 @@ function fbLogin(){return `<main style="padding-top:28px"><div style="text-align
   <div class="field"><label for="fr-p">كلمة المرور (6 أحرف على الأقل)</label><input id="fr-p" type="password" autocomplete="new-password" style="direction:ltr;text-align:left"></div>
   <button class="btn primary" data-act="fb-reg">إنشاء حساب المدير</button></div>`:''}</main>`}
 function fbAccountsPanel(){const roleN={m:'المدير',sm:'مشرف صباحي',se:'مشرف مسائي'};
-  return `<div class="panel"><h3 style="margin-bottom:10px">حسابات الدخول</h3>
+  return sbx('emp:acc','حسابات الدخول',`
   ${(S.users||[]).map(u=>`<div class="sec-head" style="margin-bottom:8px"><span><b>${esc(u.name||'')}</b><br><span class="hint" dir="ltr">${esc(u.email||'')} · ${roleN[u.role]||u.role}</span></span>
    <span class="chips"><button class="btn sm" data-act="fb-reset" data-v="${esc(u.email||'')}">إعادة تعيين كلمة المرور</button>${u.uid!==S.uid?`<button class="btn sm ${S.delAsk==='u'+u.uid?'bad':''}" data-act="fb-rm" data-v="${u.uid}">${S.delAsk==='u'+u.uid?'تأكيد الحذف':'حذف'}</button>`:''}</span></div>${u.role!=='m'?shiftSel(u.name,u.role):''}`).join('')||'<div class="hint">لا حسابات</div>'}
   <h3 style="margin:12px 0 8px">إضافة مشرف</h3>
@@ -3433,7 +3433,7 @@ function fbAccountsPanel(){const roleN={m:'المدير',sm:'مشرف صباحي
   <div class="field"><label for="fs-e">البريد الإلكتروني</label><input id="fs-e" type="email" style="direction:ltr;text-align:left"></div>
   <div class="field"><label for="fs-p">كلمة المرور (6 أحرف على الأقل)</label><input id="fs-p" type="password" autocomplete="new-password" style="direction:ltr;text-align:left"></div>
   <div class="field"><label for="fs-r">الوردية</label><select id="fs-r"><option value="sm">مشرف صباحي</option><option value="se">مشرف مسائي</option></select></div>
-  <button class="btn primary" data-act="fb-addstaff">إضافة المشرف</button></div>`}
+  <button class="btn primary" data-act="fb-addstaff">إضافة المشرف</button>`)}
 async function fbInit(){if(!FBMODE){fbSetStatus('محلي');return}
   fbSetStatus('يتصل…');
   try{const V='10.14.1',A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),AU=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
