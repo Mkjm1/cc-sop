@@ -2686,7 +2686,15 @@ function uiMode(){return uiSaved()||(window.innerWidth>=900?'desk':'phone')}
 function applyUI(){document.documentElement.dataset.ui=uiMode()}
 function uiBtn(){return `<button class="btn sm noprint" data-act="ui" aria-label="تبديل العرض بين الهاتف والحاسوب">${uiMode()==='desk'?'هاتف':'حاسوب'}</button>`}
 window.addEventListener('resize',()=>{if(!uiSaved()){const o=document.documentElement.dataset.ui;applyUI();if(o!==document.documentElement.dataset.ui)render()}});
+function pgBanner(body,tabs){
+  if(/^\s*<div class="sum-hd"/.test(body))return body;
+  const m=body.match(/^\s*<div class="sec-head"><h2>([^<]*)<\/h2>([\s\S]*?)<\/div>/);
+  if(m)return `<div class="sum-hd"><b>${m[1]}</b></div><div class="sec-head" style="justify-content:flex-end;margin:0 0 10px">${m[2]}</div>`+body.slice(m[0].length);
+  const h=body.match(/^\s*<h2>([^<]*)<\/h2>/);
+  if(h)return `<div class="sum-hd"><b>${h[1]}</b></div>`+body.slice(h[0].length);
+  const t=tabs.find(x=>x[0]===S.tab);return t?`<div class="sum-hd"><b>${t[1]}</b></div>`+body:body}
 function shell(body,tabs){
+  body=pgBanner(body,tabs);
   const mgr=S.role==='m';
   const who=mgr?'المدير':'المشرف — '+esc(S.uname||(S.role==='sm'?'الصباحي':'المسائي'));
   const sub=mgr?'تحكم كامل':SHIFT[myShift()];
