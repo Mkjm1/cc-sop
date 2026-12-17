@@ -2674,6 +2674,8 @@ SEC.forEach(s=>s.tasks.forEach(t=>{
 const S={role:null,tab:'',sec:null,task:null,draft:{},log:[],notes:[],present:{},attendance:{},limits:LIMITS.map(l=>({...l})),
   accountForm:false,exported:false,rpSec:'all',rpF:isoD(today),rpT:isoD(today),attTime:null,cfF:isoD(today),cfT:isoD(today),coffee:[],mine:[],mineId:0,mineForm:false,mineDel:null,empDel:null,lang:'ar',accounts:[{name:'المدير',code:'0000',role:'m'},{name:'المشرف الصباحي',code:'1111',role:'sm'},{name:'المشرف المسائي',code:'2222',role:'se'}],audit:[],hist:{},missed:[],leaves:[],train:[],trainLog:[],trId:0,trForm:null,run:null,tfd:null,shifts:{},catalog:{},stock:{},expLog:[],shiftNotes:[],snId:0,orders:[],ordId:0,empLog:[],trPlan:[],empView:null,evM:'',mineEdit:null,ntSel:{},cfP:'d',catEdit:null,noteEdit:null,vsh:'m',rpMode:'main',stT:'all',day:isoD(today),mt:null,fixing:null,attFix:null,delAsk:null};
 Object.defineProperty(EMPS,'all',{get(){return Object.values(EMPS).flat()}});
+const EMPS0=JSON.parse(JSON.stringify(EMPS));
+function fixEmps(){Object.keys(EMPS0).forEach(k=>{if(!Array.isArray(EMPS[k]))EMPS[k]=EMPS0[k].slice()})}
 function task(i){return TASKS.find(t=>t.id===i)}
 function secName(i){return SEC.find(s=>s.id===i).name}
 function limitText(k){const l=S.limits.find(x=>x.k===k);return l?`${l.n}: ${l.v}°م ${l.d==='≤'?'أو أقل':'أو أكثر'}`:''}
@@ -2927,6 +2929,7 @@ function sSections(){
     const s=SEC.find(x=>x.id===S.sec);
     const ts=mine().filter(t=>t.sec===s.id).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
     return `<button class="back" data-act="back"><i class="ba"></i>الأقسام</button><h2>${s.name}</h2>${expBanner(s.id)}
+    <div class="chips" style="margin:6px 0">${(EMPS[s.id]||[]).map(e=>`<span class="chip ${S.present[e]==='absent'?'c-bad':S.present[e]==='in'?'c-good':'c-mute'}" dir="ltr">${esc(e)}</span>`).join('')||'<span class="hint">لا موظفين في هذا القسم</span>'}</div>
     <div class="list">${ts.map(t=>`<button class="row" data-act="open" data-v="${t.id}" ${t.status==='done'||t.status==='nc'||t.status==='late'?'':''}>
       <div class="t"><b>${esc(t.title)}</b><span>${t.time||'—'}${t.time?` · المدة ${t.dur} دقيقة`:''} · ${t.freq} · ${typeOf(t)}</span></div>${chip(t)}</button>`).join('')||'<div class="hint">لا مهام لهذه الوردية</div>'}</div>`;
   }
@@ -2948,6 +2951,7 @@ function sExec(){
   <div class="panel">
    <div class="field"><label for="emp">الموظف الذي نفّذها</label>
     <div class="combo"><input id="emp" autocomplete="off" value="${esc(d.emp||'')}" placeholder="اضغط أو اكتب أول حرف من الاسم"><ul id="sug" hidden role="listbox"></ul></div>
+    <div class="chips" style="margin-top:8px">${(EMPS[t.sec]||[]).map(e=>S.present[e]==='absent'?`<span class="chip c-bad" dir="ltr">${esc(e)}</span>`:`<button type="button" class="btn sm ${d.emp===e?'on-yes':''}" data-act="pick-emp" data-v="${esc(e)}" dir="ltr">${esc(e)}</button>`).join('')}</div>
     ${d.err==='emp'?'<div class="err">اختر اسم الموظف من القائمة.</div>':''}</div>
    ${t.kind==='items'&&t.items?itemRows(t,d):''}
    ${t.kind==='date'?`<div class="field"><label for="dd">التاريخ</label>${DI(`id="dd" type="date" value="${esc(d.date||isoD(today))}" style="direction:ltr"`)}${d.err==='date'?'<div class="err">اختر التاريخ.</div>':''}</div>`:''}
@@ -3293,7 +3297,7 @@ const LSK='fs_manage_v1',DRE=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
 const PKEYS=['log','notes','present','attendance','hist','missed','leaves','audit','accounts','mine','mineId','coffee','train','trainLog','trId','lang','day','shifts','catalog','stock','expLog','shiftNotes','snId','orders','ordId','empLog','trPlan'];
 function ser(){const o={v:1,TASKS,id,nid,EMPS:Object.fromEntries(Object.entries(EMPS)),S:{}};PKEYS.forEach(k=>o.S[k]=S[k]);return JSON.stringify(o)}
 function loadData(raw){const d=JSON.parse(raw,(k,v)=>typeof v==='string'&&DRE.test(v)?new Date(v):v);
-  TASKS.splice(0,TASKS.length,...d.TASKS);id=d.id;nid=d.nid;Object.keys(EMPS).forEach(k=>delete EMPS[k]);Object.assign(EMPS,d.EMPS);PKEYS.forEach(k=>{if(d.S[k]!==undefined)S[k]=d.S[k]})}
+  TASKS.splice(0,TASKS.length,...d.TASKS);id=d.id;nid=d.nid;Object.keys(EMPS).forEach(k=>delete EMPS[k]);Object.assign(EMPS,d.EMPS);fixEmps();PKEYS.forEach(k=>{if(d.S[k]!==undefined)S[k]=d.S[k]})}
 function persist(){try{localStorage.setItem(LSK,ser())}catch(e){}fbPush()}
 function syncHist(){const d=S.day,h={};Object.keys(S.present).forEach(e=>{const a=S.attendance[e]||{};h[e]={st:S.present[e],in:a.in||'',out:a.out||'',why:a.why||''}});S.hist[d]=h}
 function rollover(){const n=new Date(),d=isoD(n);today=n;let ch=false;
@@ -3455,7 +3459,7 @@ const FBCOL='cc-sop',FBKEYS=['TASKS','ids','EMPS','log','notes','present','atten
 let fbSet=null,fbDel=null,fbReady=false,fbTimer=null;const fbSent={};
 function fbSetStatus(t){const e=document.getElementById('fbst');if(e)e.textContent=t;fbSetStatus.t=t}
 function fbGet(k){return k==='TASKS'?TASKS:k==='ids'?{id,nid}:k==='EMPS'?Object.fromEntries(Object.entries(EMPS)):S[k]}
-function fbApply(k,v){if(k==='TASKS')TASKS.splice(0,TASKS.length,...v);else if(k==='ids'){id=v.id;nid=v.nid}else if(k==='EMPS'){Object.keys(EMPS).forEach(x=>delete EMPS[x]);Object.assign(EMPS,v)}else S[k]=v}
+function fbApply(k,v){if(k==='TASKS')TASKS.splice(0,TASKS.length,...v);else if(k==='ids'){id=v.id;nid=v.nid}else if(k==='EMPS'){Object.keys(EMPS).forEach(x=>delete EMPS[x]);Object.assign(EMPS,v);fixEmps()}else S[k]=v}
 const CH=300000;
 function fbPush(){if(!fbReady)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>{FBKEYS.forEach(k=>{const j=JSON.stringify(fbGet(k));if(fbSent[k]===j)return;fbSent[k]=j;
   const n=Math.max(1,Math.ceil(j.length/CH));for(let i=0;i<n;i++)fbSet(k+'__'+i,{k,i,n,j:j.slice(i*CH,(i+1)*CH)});
@@ -3788,6 +3792,7 @@ document.addEventListener('click',e=>{
     else note('nc',`عدم مطابقة: ${t.title} (${secName(t.sec)}). السبب: ${d.why.trim()}`,{at:now,tid:t.id});
     S.task=null;S.draft={};render();toast(d.res==='yes'?'تم الحفظ وأُرسل إشعار للمدير':'تم الحفظ وأُرسل تقرير عاجل للمدير')}
   else if(a==='in'||a==='out'){S.attTime={e:v,kind:a};S.attFix=null;render()}
+  else if(a==='pick-emp'){S.draft=S.draft||{};S.draft.emp=v;render()}
   else if(a==='at-cancel'){S.attTime=null;render()}
   else if(a==='att-tg'){S.attOpen=S.attOpen||{};S.attOpen[v]=!S.attOpen[v];render()}
   else if(a==='at-save'){const t=$('#at-t').value;if(!t){toast('اكتب الوقت من ورقة الحضور');return}
