@@ -18,7 +18,7 @@ async function load(k){const q=await db.collection('cc-sop').where('k','==',k).g
   for(const x of mine.filter(x=>!x.done&&x.tg!==false&&x.date)){
     const stage=x.date<=today&&x.date>=back?'due':(x.date===tomorrow&&x.pre>=1440?'pre':null);if(!stage)continue;
     const key=stage==='due'?`m|${x.id}|${x.date}|${x.time}`:`mp|${x.id}|${x.date}|day`;if(sent.has(key))continue;
-    await tg(stage==='due'?`⏰ مهمتك${x.date<today?' (متأخرة)':' اليوم'}: ${x.title}\nالتاريخ: ${x.date}${x.time?' '+x.time:''}${x.notes?'\n'+x.notes:''}`:`⏳ مهمتك غدًا: ${x.title}\nالتاريخ: ${x.date}${x.time?' '+x.time:''}${x.notes?'\n'+x.notes:''}`);sent.add(key);n++}
+    await tg(stage==='due'?`⏰ مهمتك${x.date<today?' (متأخرة)':' اليوم'}: ${x.title}\nالتاريخ: ${x.date}${x.notes?'\n'+x.notes:''}`:`⏳ مهمتك غدًا: ${x.title}\nالتاريخ: ${x.date}${x.notes?'\n'+x.notes:''}`);sent.add(key);n++}
   // 2) الصلاحية
   const stock=await load('stock')||{};console.log('stock:',Object.keys(stock).map(k=>k+'='+Object.keys(stock[k]||{}).map(n=>n+'@'+(stock[k][n].exp||'-')+'x'+stock[k][n].qty).join(',')).join(' | '));
   for(const sec of Object.keys(stock))for(const name of Object.keys(stock[sec]||{})){const e=stock[sec][name];if(!(e.qty>0)||!e.exp)continue;
