@@ -228,9 +228,12 @@ html[data-ui=phone] .back{min-height:44px;padding:10px 20px 10px 16px;font-size:
 .shift-hd .sh-time{flex:0 0 auto;padding:5px 12px;border-radius:980px;background:rgba(255,255,255,.22);font-size:.85rem;font-weight:600;white-space:nowrap}
 @media(max-width:380px){.shift-hd{padding:10px 12px;gap:8px}.shift-hd .sh-t{font-size:1rem}}
 /* uniform notification cards */
-.nt{display:flex;flex-direction:column;gap:10px;min-height:150px}
+.nt{display:flex;flex-direction:column;gap:10px;height:196px;overflow:hidden}
+.nt.auto{height:auto;overflow:visible}
+@media(min-width:900px){.nt:not(.auto){height:172px}}
 .nt .sec-head{min-height:32px}
-.nt-t{margin:0;flex:1 1 auto;min-height:3em;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt-t{margin:0;flex:1 1 auto;min-height:0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;cursor:pointer}
+.nt.auto .nt-t{display:block;overflow:visible;-webkit-line-clamp:unset}
 .nt-a{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:40px}
 </style>
 
@@ -2738,10 +2741,10 @@ function mNotes0(){
   return `<h2>الإشعارات</h2>
   ${S.notes.length?`<div class="panel noprint"><div class="chips"><label class="selall"><input type="checkbox" data-act="nt-all" ${S.notes.every(n=>S.ntSel[n.id])?'checked':''}> تحديد الكل</label><span class="hint">${S.notes.filter(n=>S.ntSel[n.id]).length} محدد</span>
    <button class="btn sm ${S.delAsk==='ntsel'?'bad':''}" data-act="nt-delsel">${S.delAsk==='ntsel'?'تأكيد مسح المحدد':'مسح المحدد'}</button><button class="btn sm ${S.delAsk==='ntall'?'bad':''}" data-act="nt-delall">${S.delAsk==='ntall'?'تأكيد مسح الكل':'مسح جميع الإشعارات'}</button></div></div>`:''}
-  <div class="list">${S.notes.map(n=>{const op=(S.ntOpen||{})[n.id],ed=n.kind==='memo'&&S.noteEdit===n.id;return `<div class="panel nt">
+  <div class="list">${S.notes.map(n=>{const op=(S.ntOpen||{})[n.id],ed=n.kind==='memo'&&S.noteEdit===n.id;const fl=(S.ntFull||{})[n.id];return `<div class="panel nt${(op||ed||fl)?' auto':''}">
    <div class="sec-head"><span class="selone"><input type="checkbox" data-act="nt-sel" data-v="${n.id}" aria-label="تحديد" ${S.ntSel[n.id]?'checked':''}><span class="chip c-${k[n.kind][1]}">${k[n.kind][0]}</span></span><span class="hint" dir="ltr">${dstr(n.at)} ${tstr(n.at)}</span></div>
    ${ed?`<div class="field"><textarea id="nt-ed" rows="3">${esc(n.text)}</textarea></div><div class="nt-a"><button class="btn primary sm" data-act="nt-save" data-v="${n.id}">حفظ</button><button class="btn sm" data-act="nt-cancel">إلغاء</button></div>`:
-   `<p class="nt-t">${n.kind==='memo'?`<span data-notr>${esc(n.text)}</span>${n.edited?' <span class="chip c-warn">معدّلة</span>':''}`:esc(n.text)}</p>
+   `<p class="nt-t" data-act="nt-full" data-v="${n.id}" title="${fl?'':'…'}">${n.kind==='memo'?`<span data-notr>${esc(n.text)}</span>${n.edited?' <span class="chip c-warn">معدّلة</span>':''}`:esc(n.text)}</p>
    <div class="nt-a">${n.kind==='memo'?`<button class="btn sm" data-act="nt-edit" data-v="${n.id}">تعديل</button><button class="btn sm ${S.delAsk==='n'+n.id?'bad':''}" data-act="nt-del" data-v="${n.id}">${S.delAsk==='n'+n.id?'تأكيد الحذف':'حذف'}</button>`:
     n.done?`<span class="hint">${esc(n.result||'تمت المعالجة')}${n.mnote?' · ملاحظة: <span data-notr>'+esc(n.mnote)+'</span>':''}</span>`:
     n.kind==='acct'||n.kind==='leave'?`${n.kind==='acct'?`<select id="sh-${n.id}" style="width:auto" aria-label="الوردية"><option value="sm">وردية صباحية</option><option value="se">وردية مسائية</option></select>`:''}<button class="btn primary sm" data-act="approve" data-v="${n.id}">موافقة</button><button class="btn sm" data-act="reject" data-v="${n.id}">رفض</button>`:
@@ -3641,6 +3644,7 @@ document.addEventListener('click',e=>{
   else if(a==='cf-set'){if(S.role!=='m')return;const el=$('#cfa-'+v),tg=parseInt(el&&el.value,10);if(isNaN(tg)||tg<0){toast('أدخل رقمًا صحيحًا');return}
     const pr=cfPer(S.cfP||'d'),cur=cfCount(allCoffee().filter(c=>c.who===v&&isoD(c.at)>=pr[0]&&isoD(c.at)<=pr[1])),df=tg-cur;if(!df){toast('العدد كما هو');return}
     S.coffee.push({who:v,at:new Date(),n:df,manual:true});render();toast('تم ضبط العدد')}
+  else if(a==='nt-full'){S.ntFull=S.ntFull||{};S.ntFull[v]=!S.ntFull[v];render()}
   else if(a==='nt-open'){S.ntOpen=S.ntOpen||{};S.ntOpen[v]=!S.ntOpen[v];render()}
   else if(a==='nt-add'){const e=$('#nt-new'),tx=e&&e.value.trim();if(!tx){toast('اكتب الملاحظة');return}note('memo',tx,{done:true});render();toast('أُضيفت الملاحظة')}
   else if(a==='nt-edit'){S.noteEdit=Number(v);render()}
