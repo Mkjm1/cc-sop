@@ -3932,6 +3932,6 @@ function alarmCheck(){if(S.role!=='m'||!S.mine)return;const now=Date.now(),hit=S
   let b=document.getElementById('alarmbox');if(!b){b=document.createElement('div');b.id='alarmbox';b.setAttribute('role','alert');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#b3261e;color:#fff;padding:12px 16px;box-shadow:0 2px 12px #0006';document.body.appendChild(b)}
   b.innerHTML=`<b>⏰ تنبيه مهمة</b>${hit.map(x=>`<div>${esc(x.title)} · ${esc(x.time)}</div>`).join('')}<button class="btn sm" data-act="alarm-ok" style="margin-top:6px">تم</button>`;trNode(b);
   try{if(window.Notification&&Notification.permission==='granted')new Notification('cc-sop',{body:hit.map(x=>x.title).join('، ')})}catch(e){}}
-setInterval(alarmCheck,15000);setTimeout(alarmCheck,1500);
+/* المنبّه داخل الصفحة موقوف: التنبيه يصل على تلجرام فقط */
 render();hashKey();fbInit();
 </script>
