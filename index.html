@@ -236,6 +236,11 @@ html[data-ui=phone] .back{min-height:44px;padding:10px 20px 10px 16px;font-size:
 .nt-t{margin:0;flex:1 1 auto;min-height:0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;cursor:pointer}
 .nt.auto .nt-t{display:block;overflow:visible;-webkit-line-clamp:unset}
 .nt-a{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:40px}
+/* collapsible colored banner */
+.sx-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:18px 0 10px;padding:14px 18px;border:0;border-radius:18px;background:linear-gradient(135deg,#0f9d8a,#0a6b7a);color:#fff;font:inherit;font-size:1.05rem;font-weight:700;text-align:start;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.14);transition:transform .1s}
+.sx-banner:active{transform:scale(.99)}
+.sx-banner:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sx-banner .sx-ar{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);font-size:.9rem}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
@@ -2704,8 +2709,8 @@ function mSummary(){
   <div class="grid3"><div class="stat"><b>${done.length}</b><span>منجزة</span></div><div class="stat"><b>${open.length}</b><span>غير منجزة</span></div><div class="stat"><b style="color:var(--bad)">${nc}</b><span>غير مطابقة</span></div></div>
   ${sbBtns()}<h3>المهام المنجزة</h3>${SEC.map(sc=>{const L=done.filter(l=>task(l.tid).sec===sc.id);return L.length?sbx('s:d:'+sc.id,`${sc.name} · ${L.length}`,`<div class="scroll"><table><tr><th>الموظف</th><th>المهمة</th><th>الوقت</th><th>بواسطة</th></tr>${L.map(l=>`<tr><td dir="ltr" style="text-align:right">${esc(l.emp)}</td><td>${esc(task(l.tid).title)}${l.edited?' <span class="chip c-warn">معدّلة</span>':''}${l.note?`<div class="hl2">ملاحظة: <span data-notr>${esc(l.note)}</span></div>`:''}</td><td>${tstr(l.at)}</td><td>${esc(l.sup||'')}</td></tr>`).join('')}</table></div>`):''}).join('')||'<div class="hint">لا شيء بعد</div>'}
   <h3>المهام غير المنجزة</h3>${SEC.map(sc=>{const L=open.filter(t=>t.sec===sc.id);return L.length?sbx('s:o:'+sc.id,`${sc.name} · ${L.length}`,`<div class="scroll"><table><tr><th>المهمة</th><th>الاستحقاق</th><th>الحالة</th></tr>${L.map(t=>`<tr><td>${esc(t.title)}</td><td>${t.time}</td><td>${chip(t)}${t.status==='nc'?`<div class="hint">${esc(S.log.filter(l=>l.tid===t.id&&l.res==='no'&&!l.void).pop()?.reason||'')}</div>`:''}${t.note?`<div class="hint"><span data-notr>${esc(t.note)}</span></div>`:''}</td></tr>`).join('')}</table></div>`):''}).join('')||'<div class="hint">لا شيء</div>'}
-  ${S.audit.length?`<h3>سجل التعديلات والتراجع</h3><div class="scroll"><table><tr><th>ما تغيّر</th><th>كان</th><th>صار</th><th>السبب</th><th>بواسطة</th><th>الوقت</th></tr>
-  ${S.audit.map(a=>`<tr><td>${esc(a.what)}</td><td>${esc(a.old)}</td><td>${esc(a.nw)}</td><td><span data-notr>${esc(a.why)}</span></td><td>${a.sup}</td><td>${dstr(a.at)} ${tstr(a.at)}</td></tr>`).join('')}</table></div><p class="hint" style="margin:0">التسجيلات الأصلية تبقى محفوظة ولا تُمسح.</p>`:''}`;
+  ${S.audit.length?`<button class="sx-banner" data-act="sb-t" data-v="sum:audit" aria-expanded="${sbShow('sum:audit')}"><span>سجل التعديلات والتراجع · ${S.audit.length}</span><span class="sx-ar" aria-hidden="true">${sbShow('sum:audit')?'▾':'▸'}</span></button>${sbShow('sum:audit')?`<div class="scroll"><table><tr><th>ما تغيّر</th><th>كان</th><th>صار</th><th>السبب</th><th>بواسطة</th><th>الوقت</th></tr>
+  ${S.audit.map(a=>`<tr><td>${esc(a.what)}</td><td>${esc(a.old)}</td><td>${esc(a.nw)}</td><td><span data-notr>${esc(a.why)}</span></td><td>${a.sup}</td><td>${dstr(a.at)} ${tstr(a.at)}</td></tr>`).join('')}</table></div><p class="hint" style="margin:0">التسجيلات الأصلية تبقى محفوظة ولا تُمسح.</p>`:''}`:''}`;
 }
 
 const AR_M=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'],EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -3273,7 +3278,7 @@ function refreshRow(i){const t=task(S.task);if(!t||!t.items)return;const r=(S.dr
   const ex=r.c?r.ex:effExp(t.sec,r.n,r.dt||isoD(new Date())),a=document.querySelector('[data-exi="'+i+'"]');if(a)a.textContent=ex?fmtD(ex)+(r.c?'':' (من قائمة المدير)'):'';
   const b=document.querySelector('[data-res="'+i+'"]');if(b)b.textContent=Math.max(0,Number(r.prev||0)+Number(r.dl||0))}
 function itemsText(v){if(!Array.isArray(v))return '';return v.map(r=>`${r.n}: ${(r.v||[]).join(' / ')}${r.prev!==undefined?` [أمس: ${r.prev}${r.dl?`، التغيير: ${r.dl>0?'+':''}${r.dl}`:''}]`:''}${r.dt||r.ex?' ('+(r.dt?fmtD(r.dt):'')+(r.ex?(r.dt?' — ':'')+'الصلاحية '+fmtD(r.ex):'')+')':''}`).join('، ')}
-function sbShow(k){if(S.forPrint)return true;return S.sbh&&S.sbh[k]!==undefined?S.sbh[k]:(k.startsWith('emp:')?false:S.sbDef!=='closed')}
+function sbShow(k){if(S.forPrint)return true;return S.sbh&&S.sbh[k]!==undefined?S.sbh[k]:(/^(emp|sum):/.test(k)?false:S.sbDef!=='closed')}
 function sbx(k,title,inner){const o=sbShow(k);return `<div class="sbx"><button class="sbh" data-act="sb-t" data-v="${esc(k)}" aria-expanded="${o}"><span>${title}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${o?`<div class="sbb">${inner}</div>`:''}</div>`}
 function sbBtns(){return `<div class="chips noprint" style="margin:6px 0"><button class="btn sm" data-act="sb-all" data-v="open">عرض كل الأقسام</button><button class="btn sm" data-act="sb-all" data-v="closed">إخفاء كل الأقسام</button></div>`}
 function recHTML(l){const v=l.vals;let h='';
