@@ -332,6 +332,14 @@ main>h3:first-child,.panel>h3:first-child,.sbb>h4:first-child{margin-top:0}
 html[data-theme=dark] .shift-hd.m{background:linear-gradient(var(--gd2,105deg),#2a2016 0%,#342512 50%,#402b13 100%);color:#ffbd80}
 html[data-theme=dark] .shift-hd.e{background:linear-gradient(var(--gd2,105deg),#1d1f34 0%,#23264a 50%,#2a2e57 100%);color:#b3b9ff}
 @media(prefers-color-scheme:dark){html:not([data-theme=light]) .shift-hd.m{background:linear-gradient(var(--gd2,105deg),#2a2016 0%,#342512 50%,#402b13 100%);color:#ffbd80}html:not([data-theme=light]) .shift-hd.e{background:linear-gradient(var(--gd2,105deg),#1d1f34 0%,#23264a 50%,#2a2e57 100%);color:#b3b9ff}}
+/* shift banners v2: darker where the title is, fading out into the page */
+.shift-hd{justify-content:flex-start;text-align:start}
+.shift-hd .sh-t{flex:1 1 auto}
+.shift-hd.m{background:linear-gradient(var(--hg),#ffd7a3 0%,#ffe6c8 45%,rgba(255,236,214,0) 100%)}
+.shift-hd.e{background:linear-gradient(var(--hg),#ccd2f7 0%,#e0e4fb 45%,rgba(224,228,251,0) 100%)}
+html[data-theme=dark] .shift-hd.m{background:linear-gradient(var(--hg),#4a3114 0%,#33240f 45%,rgba(51,36,15,0) 100%)}
+html[data-theme=dark] .shift-hd.e{background:linear-gradient(var(--hg),#2f3466 0%,#23274b 45%,rgba(35,39,75,0) 100%)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .shift-hd.m{background:linear-gradient(var(--hg),#4a3114 0%,#33240f 45%,rgba(51,36,15,0) 100%)}html:not([data-theme=light]) .shift-hd.e{background:linear-gradient(var(--hg),#2f3466 0%,#23274b 45%,rgba(35,39,75,0) 100%)}}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
