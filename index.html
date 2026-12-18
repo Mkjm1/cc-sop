@@ -3216,15 +3216,14 @@ function mMine(){
    <div class="field"><label for="mf-k">نوع المهمة (اختر أو اكتب)</label><input id="mf-k" list="mf-types" autocomplete="off" value="${esc(E?E.type:'')}">${dl}</div>
    <div class="field"><label for="mf-d">تاريخ التنبيه</label>${DI(`id="mf-d" type="date" value="${E?E.date:isoD(today)}" style="direction:ltr"`)}</div>
    <div class="field"><label for="mf-n">ملاحظات</label><textarea id="mf-n">${esc(E?E.notes||'':(S.mineSeed?S.mineSeed.notes:''))}</textarea></div>
-   <label style="display:flex;align-items:center;gap:8px;margin:6px 0 12px"><input type="checkbox" id="mf-tg" ${!E||E.tg!==false?'checked':''}> أرسل تنبيهًا على تلجرام عند حلول الوقت</label>
    <button class="btn primary" data-act="m-save">${E?'حفظ التعديل':'إضافة المهمة'}</button></div>`}
   const rows=S.mine.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   return `<div class="sec-head"><h2>مهامي الخاصة</h2><button class="btn primary sm" data-act="m-new">+ مهمة</button></div>
-  <p class="hint" style="margin:0">تراها أنت فقط، وتظهر في قسم التقارير. كل مهمة مفعّل لها تلجرام يصلك تنبيهها على تلجرام في يومها تلقائيًا (حتى لو كان الموقع مغلقًا).</p>
+  <p class="hint" style="margin:0">تراها أنت فقط، وتظهر في قسم التقارير. يصلك تنبيه كل مهمة على تلجرام في يومها تلقائيًا (حتى لو كان الموقع مغلقًا).</p>
   <div class="list">${rows.map(x=>`<div class="panel"><div class="sec-head"><b>${esc(x.title)}</b><span class="chip ${x.done?'c-good':'c-mute'}">${x.done?'منجزة':'قيد التنفيذ'}</span></div>
    <div class="hint">${esc(x.type||'—')} · ${new Date(x.date+'T00:00:00').toLocaleDateString('en-GB')} </div>
    ${x.notes?`<p style="margin:6px 0"><span data-notr>${esc(x.notes)}</span></p>`:''}
-   <div class="chips"><span class="chip ${x.tg===false?'c-mute':'c-good'}">تلجرام ${x.tg===false?'متوقف':'مفعّل'}</span><button class="btn sm" data-act="m-edit" data-v="${x.id}">تعديل</button><button class="btn sm" data-act="m-tg" data-v="${x.id}">${x.tg===false?'تفعيل تلجرام':'إيقاف تلجرام'}</button><button class="btn sm" data-act="m-done" data-v="${x.id}">${x.done?'إعادة فتح':'تمت'}</button><button class="btn sm ${S.mineDel===x.id?'bad':''}" data-act="m-del" data-v="${x.id}">${S.mineDel===x.id?'تأكيد الحذف':'حذف'}</button></div></div>`).join('')||'<div class="hint">لا مهام خاصة بعد</div>'}</div>`;
+   <div class="chips"><button class="btn sm" data-act="m-edit" data-v="${x.id}">تعديل</button><button class="btn sm" data-act="m-done" data-v="${x.id}">${x.done?'إعادة فتح':'تمت'}</button><button class="btn sm ${S.mineDel===x.id?'bad':''}" data-act="m-del" data-v="${x.id}">${S.mineDel===x.id?'تأكيد الحذف':'حذف'}</button></div></div>`).join('')||'<div class="hint">لا مهام خاصة بعد</div>'}</div>`;
 }
 function shiftSel(name,role){const cur=(S.shifts||{})[skey(name)]||(role==='sm'?'m':'e');
   return `<div class="sec-head" style="margin:-4px 0 10px"><span class="hint">الوردية الحالية لـ ${esc(name)}</span><span class="chips"><select data-ss="${esc(name)}" style="width:auto" aria-label="الوردية الحالية"><option value="m" ${cur==='m'?'selected':''}>صباحي</option><option value="e" ${cur==='e'?'selected':''}>مسائي</option><option value="b" ${cur==='b'?'selected':''}>دوام مضاعف</option></select><button class="btn sm" data-act="sup-shift" data-v="${esc(name)}">حفظ الوردية</button></span></div>`}
@@ -3860,11 +3859,10 @@ document.addEventListener('click',e=>{
   else if(a==='m-edit'){S.mineEdit=Number(v);S.mineForm=true;render()}
   else if(a==='m-back'){S.mineForm=false;S.mineEdit=null;S.mineSeed=null;render()}
   else if(a==='m-save'){const t=$('#mf-t').value.trim();if(!t){toast('اكتب عنوان المهمة');return}
-    const F={title:t,type:$('#mf-k').value.trim()||'نعم / لا',date:$('#mf-d').value||isoD(today),time:(S.mineEdit&&(S.mine.find(y=>y.id===S.mineEdit)||{}).time)||'12:00',notes:$('#mf-n').value.trim(),tg:!$('#mf-tg')||$('#mf-tg').checked,pre:0};
+    const F={title:t,type:$('#mf-k').value.trim()||'نعم / لا',date:$('#mf-d').value||isoD(today),time:(S.mineEdit&&(S.mine.find(y=>y.id===S.mineEdit)||{}).time)||'12:00',notes:$('#mf-n').value.trim(),tg:S.mineEdit?((S.mine.find(y=>y.id===S.mineEdit)||{}).tg!==false):true,pre:0};
     if(S.mineEdit){const x=S.mine.find(y=>y.id===S.mineEdit);Object.assign(x,F);S.mineEdit=null;S.mineForm=false;render();toast('تم حفظ التعديل')}
     else{S.mine.push({id:++S.mineId,done:false,...F});S.mineForm=false;S.mineSeed=null;render();toast('أُضيفت المهمة وستظهر في التقارير')}}
   else if(a==='alarm-ok'){const b=document.getElementById('alarmbox');if(b)b.remove();try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}}
-  else if(a==='m-tg'){const x=S.mine.find(y=>String(y.id)===v);x.tg=x.tg===false;render();toast(x.tg===false?'أُوقف تلجرام لهذه المهمة':'فُعّل تلجرام لهذه المهمة')}
   else if(a==='m-done'){const x=S.mine.find(y=>String(y.id)===v);x.done=!x.done;render()}
   else if(a==='m-del'){const x=S.mine.find(y=>String(y.id)===v);if(S.mineDel===x.id){S.mine=S.mine.filter(y=>y!==x);S.mineDel=null;render();toast('حُذفت المهمة')}else{S.mineDel=x.id;render()}}
   else if(a==='emp-add'){const n=$('#ne-n').value.trim(),g=$('#ne-s').value;
