@@ -324,6 +324,14 @@ main>h3:first-child,.panel>h3:first-child,.sbb>h4:first-child{margin-top:0}
 /* notifications: always show the full text */
 .nt,.nt:not(.auto){height:auto!important;overflow:visible}
 .nt-t{display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;cursor:default;flex:0 0 auto}
+/* shift banners: soft gradient like the page banners, colors kept (orange / indigo) */
+.shift-hd{justify-content:center;text-align:center;margin:22px 0 12px;padding:20px 18px;border-radius:20px;box-shadow:none}
+.shift-hd .sh-t{flex:0 1 auto;font-size:1.25rem;font-weight:700;letter-spacing:0}
+.shift-hd.m{background:linear-gradient(var(--gd2,105deg),#fff2e2 0%,#ffe8cb 50%,#ffdcb0 100%);color:#9a4d0a}
+.shift-hd.e{background:linear-gradient(var(--gd2,105deg),#eff0fd 0%,#e2e5fb 50%,#d5daf8 100%);color:#3b40a6}
+html[data-theme=dark] .shift-hd.m{background:linear-gradient(var(--gd2,105deg),#2a2016 0%,#342512 50%,#402b13 100%);color:#ffbd80}
+html[data-theme=dark] .shift-hd.e{background:linear-gradient(var(--gd2,105deg),#1d1f34 0%,#23264a 50%,#2a2e57 100%);color:#b3b9ff}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .shift-hd.m{background:linear-gradient(var(--gd2,105deg),#2a2016 0%,#342512 50%,#402b13 100%);color:#ffbd80}html:not([data-theme=light]) .shift-hd.e{background:linear-gradient(var(--gd2,105deg),#1d1f34 0%,#23264a 50%,#2a2e57 100%);color:#b3b9ff}}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="ar"></div>
